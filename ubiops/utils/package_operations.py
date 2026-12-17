@@ -1,11 +1,15 @@
+from __future__ import annotations
+
 import datetime
 import os
 import zipfile
 
+from collections.abc import Callable
+
 from .gitignorefile.gitignorefile import parse as parse_ignore
 
 
-def _get_ignore_function(path_dir, ignore_filename):
+def _get_ignore_function(path_dir: str, ignore_filename: str | None) -> Callable[[str], bool]:
     """
     Retrieve an ignore function that decides whether a file should be ignored based on what is found in the ignore file
 
@@ -13,23 +17,20 @@ def _get_ignore_function(path_dir, ignore_filename):
     :param str ignore_filename: the name of the ignore file, which should be located in the root of the base directory
     """
 
-    has_ignore_file = os.path.isfile(os.path.join(path_dir, ignore_filename)) if ignore_filename else False
+    if ignore_filename and os.path.isfile(os.path.join(path_dir, ignore_filename)):
+        # Ignore what we found in the .ubiops-ignore file
+        return parse_ignore(os.path.join(path_dir, ignore_filename), path_dir)
 
-    # Initialize 'is_ignored' function. It will be overwritten if a .ubiops-ignore file is present.
-    def is_ignored(_):  # noqa: F811
+    def is_ignored(_: str) -> bool:
         """
         If no ignore file is present, nothing will be ignored
         """
         return False
 
-    if has_ignore_file:
-        # Ignore what we found in the .ubiops-ignore file
-        is_ignored = parse_ignore(os.path.join(path_dir, ignore_filename), path_dir)  # noqa: F811
-
     return is_ignored
 
 
-def abs_path(path_param):
+def abs_path(path_param: str) -> str:
     """
     Get the absolute path if the path is a relative path
 
@@ -41,7 +42,7 @@ def abs_path(path_param):
     return path_param
 
 
-def default_zip_name(prefix):
+def default_zip_name(prefix: str | None) -> str:
     """
     Obtain the default name for a package zip file based on given prefix and the current datetime
 
@@ -54,7 +55,7 @@ def default_zip_name(prefix):
     return f"{datetime_str}.zip"
 
 
-def list_files(directory, ignore_filename=".ubiops-ignore"):
+def list_files(directory: str, ignore_filename: str | None = ".ubiops-ignore") -> list[str]:
     """
     List files in given directory, excluding files that are in the ignore file
 
@@ -72,7 +73,7 @@ def list_files(directory, ignore_filename=".ubiops-ignore"):
     is_ignored = _get_ignore_function(path_dir=path_dir, ignore_filename=ignore_filename)
 
     package_path = str(os.path.join(path_dir, ""))
-    paths = []
+    paths: list[str] = []
     for root, _, files in os.walk(path_dir):
         root_subdir = os.path.join("", *root.split(package_path)[1:])
         for filename in files:
@@ -84,7 +85,7 @@ def list_files(directory, ignore_filename=".ubiops-ignore"):
     return paths
 
 
-def files_present_in_dir(files, directory, ignore_filename=".ubiops-ignore"):
+def files_present_in_dir(files: list[str], directory: str, ignore_filename: str | None = ".ubiops-ignore") -> bool:
     """
     Check whether at least one of the provided files is present in the directory, excluding files that are in the ignore
     file.
@@ -119,13 +120,13 @@ def files_present_in_dir(files, directory, ignore_filename=".ubiops-ignore"):
 
 
 def zip_dir(  # noqa: PLR0913, PLR0917
-    directory,
-    output_path,
-    ignore_filename=".ubiops-ignore",
-    prefix=None,
-    force=False,
-    package_directory="deployment_package",
-):
+    directory: str,
+    output_path: str,
+    ignore_filename: str | None = ".ubiops-ignore",
+    prefix: str | None = None,
+    force: bool = False,
+    package_directory: str = "deployment_package",
+) -> str:
     """
     Zip a directory while omitting files specified in the ubiops ignore file. The absolute path of the created zip file
     will be returned.

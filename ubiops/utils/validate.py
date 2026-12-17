@@ -1,11 +1,18 @@
+from __future__ import annotations
+
 import logging
 import re
 import yaml
+
+from typing import TYPE_CHECKING
 
 from schema import Schema, And, Optional, SchemaError
 
 from .exceptions import ValidateError, ValidateSkip, ValidateWarning
 from .validators import validate_requirement_line
+
+if TYPE_CHECKING:
+    from ubiops.api_client import ApiClient
 
 
 logger = logging.getLogger("Validate")
@@ -67,7 +74,7 @@ ubiops_config_schema = Schema(
 )
 
 
-def validate_requirements_file(file_path, client=None):
+def validate_requirements_file(file_path: str, client: ApiClient | None = None) -> bool:
     """
     Validates the requirements.txt file with data from PyPi. Logs error/warning/info messages. Returns True if the file
     is valid, False if not.
@@ -95,7 +102,7 @@ def validate_requirements_file(file_path, client=None):
     return return_value
 
 
-def validate_yaml_file(file_path):
+def validate_yaml_file(file_path: str) -> bool:
     """
     Validate ubiops.yaml. Check if correct keys are provided with the correct structure and data type.
     See https://ubiops.com/docs/deployments/deployment-package/ubiops-yaml for more information.

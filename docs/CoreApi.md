@@ -134,7 +134,6 @@ Method | HTTP request | Description
 [**organizations_resource_usage**](./Organizations.md#organizations_resource_usage) | **GET** /organizations/{organization_name}/resources | Get resource usage
 [**organizations_update**](./Organizations.md#organizations_update) | **PATCH** /organizations/{organization_name} | Update details of an organization
 [**organizations_usage_get**](./Organizations.md#organizations_usage_get) | **GET** /organizations/{organization_name}/usage | Get organization usage
-[**vouchers_get**](./Organizations.md#vouchers_get) | **GET** /vouchers/{code} | Get voucher
 [**batch_pipeline_requests_create**](./PipelineRequests.md#batch_pipeline_requests_create) | **POST** /projects/{project_name}/pipelines/{pipeline_name}/requests/batch | Create a batch pipeline request
 [**batch_pipeline_version_requests_create**](./PipelineRequests.md#batch_pipeline_version_requests_create) | **POST** /projects/{project_name}/pipelines/{pipeline_name}/versions/{version}/requests/batch | Create a batch pipeline version request
 [**pipeline_requests_batch_cancel**](./PipelineRequests.md#pipeline_requests_batch_cancel) | **POST** /projects/{project_name}/pipelines/{pipeline_name}/requests/cancel | Cancel multiple pipeline requests
@@ -173,6 +172,20 @@ Method | HTTP request | Description
 [**pipelines_get**](./Pipelines.md#pipelines_get) | **GET** /projects/{project_name}/pipelines/{pipeline_name} | Get details of a pipeline
 [**pipelines_list**](./Pipelines.md#pipelines_list) | **GET** /projects/{project_name}/pipelines | List pipelines
 [**pipelines_update**](./Pipelines.md#pipelines_update) | **PATCH** /projects/{project_name}/pipelines/{pipeline_name} | Update a pipeline
+[**project_users_create**](./ProjectUsers.md#project_users_create) | **POST** /projects/{project_name}/users | Add user to a project
+[**project_users_delete**](./ProjectUsers.md#project_users_delete) | **DELETE** /projects/{project_name}/users/{user_id} | Delete user from a project
+[**project_users_get**](./ProjectUsers.md#project_users_get) | **GET** /projects/{project_name}/users/{user_id} | Get user in a project
+[**project_users_list**](./ProjectUsers.md#project_users_list) | **GET** /projects/{project_name}/users | List users in a project
+[**user_group_users_create**](./ProjectUsers.md#user_group_users_create) | **POST** /projects/{project_name}/user-groups/{user_group_name}/users | Add user to a user group
+[**user_group_users_delete**](./ProjectUsers.md#user_group_users_delete) | **DELETE** /projects/{project_name}/user-groups/{user_group_name}/users/{user_id} | Remove user from a user group
+[**user_group_users_get**](./ProjectUsers.md#user_group_users_get) | **GET** /projects/{project_name}/user-groups/{user_group_name}/users/{user_id} | Get user in a user group
+[**user_group_users_list**](./ProjectUsers.md#user_group_users_list) | **GET** /projects/{project_name}/user-groups/{user_group_name}/users | List users in a user group
+[**user_groups_create**](./ProjectUsers.md#user_groups_create) | **POST** /projects/{project_name}/user-groups | Create user group
+[**user_groups_delete**](./ProjectUsers.md#user_groups_delete) | **DELETE** /projects/{project_name}/user-groups/{user_group_name} | Delete user group
+[**user_groups_get**](./ProjectUsers.md#user_groups_get) | **GET** /projects/{project_name}/user-groups/{user_group_name} | Get user group
+[**user_groups_limits_list**](./ProjectUsers.md#user_groups_limits_list) | **GET** /projects/{project_name}/user-groups/{user_group_name}/limits | List limits of a user group
+[**user_groups_list**](./ProjectUsers.md#user_groups_list) | **GET** /projects/{project_name}/user-groups | List user groups
+[**user_groups_update**](./ProjectUsers.md#user_groups_update) | **PATCH** /projects/{project_name}/user-groups/{user_group_name} | Update user group
 [**logs_list**](./Projects.md#logs_list) | **GET** /projects/{project_name}/logs | List logs for a project
 [**project_audit_events_list**](./Projects.md#project_audit_events_list) | **GET** /projects/{project_name}/audit | List audit events in a project
 [**project_environment_variables_create**](./Projects.md#project_environment_variables_create) | **POST** /projects/{project_name}/environment-variables | Create project environment variable
@@ -182,10 +195,6 @@ Method | HTTP request | Description
 [**project_environment_variables_update**](./Projects.md#project_environment_variables_update) | **PATCH** /projects/{project_name}/environment-variables/{id} | Update project environment variable
 [**project_events_list**](./Projects.md#project_events_list) | **GET** /projects/{project_name}/events | List events in a project
 [**project_requests_list**](./Projects.md#project_requests_list) | **GET** /projects/{project_name}/requests | List requests in project
-[**project_users_create**](./Projects.md#project_users_create) | **POST** /projects/{project_name}/users | Add user to a project
-[**project_users_delete**](./Projects.md#project_users_delete) | **DELETE** /projects/{project_name}/users/{user_id} | Delete user from a project
-[**project_users_get**](./Projects.md#project_users_get) | **GET** /projects/{project_name}/users/{user_id} | Get user in a project
-[**project_users_list**](./Projects.md#project_users_list) | **GET** /projects/{project_name}/users | List users in a project
 [**projects_create**](./Projects.md#projects_create) | **POST** /projects | Create projects
 [**projects_delete**](./Projects.md#projects_delete) | **DELETE** /projects/{project_name} | Delete a project
 [**projects_get**](./Projects.md#projects_get) | **GET** /projects/{project_name} | Get details of a project
@@ -215,22 +224,33 @@ Method | HTTP request | Description
 [**service_users_list**](./ServiceUsers.md#service_users_list) | **GET** /projects/{project_name}/service-users | List service users
 [**service_users_token**](./ServiceUsers.md#service_users_token) | **PUT** /projects/{project_name}/service-users/{service_user_id}/token | Reset the token of a service user
 [**service_users_update**](./ServiceUsers.md#service_users_update) | **PATCH** /projects/{project_name}/service-users/{service_user_id} | Update service user details
+[**services_concurrency_limit_create**](./Services.md#services_concurrency_limit_create) | **POST** /projects/{project_name}/services/{service_name}/concurrency-limits | Create services concurrency limit
+[**services_concurrency_limit_delete**](./Services.md#services_concurrency_limit_delete) | **DELETE** /projects/{project_name}/services/{service_name}/concurrency-limits/{concurrency_limit_id} | Delete services concurrency limit
+[**services_concurrency_limit_get**](./Services.md#services_concurrency_limit_get) | **GET** /projects/{project_name}/services/{service_name}/concurrency-limits/{concurrency_limit_id} | Get services concurrency limit
+[**services_concurrency_limit_list**](./Services.md#services_concurrency_limit_list) | **GET** /projects/{project_name}/services/{service_name}/concurrency-limits | List services concurrency limits
+[**services_concurrency_limit_update**](./Services.md#services_concurrency_limit_update) | **PATCH** /projects/{project_name}/services/{service_name}/concurrency-limits/{concurrency_limit_id} | Update services concurrency limit
 [**services_create**](./Services.md#services_create) | **POST** /projects/{project_name}/services | Create service
 [**services_delete**](./Services.md#services_delete) | **DELETE** /projects/{project_name}/services/{service_name} | Delete service
 [**services_get**](./Services.md#services_get) | **GET** /projects/{project_name}/services/{service_name} | Get service
 [**services_list**](./Services.md#services_list) | **GET** /projects/{project_name}/services | List services
+[**services_priority_create**](./Services.md#services_priority_create) | **POST** /projects/{project_name}/services/{service_name}/priorities | Create services priority
+[**services_priority_delete**](./Services.md#services_priority_delete) | **DELETE** /projects/{project_name}/services/{service_name}/priorities/{priority_id} | Delete services priority
+[**services_priority_get**](./Services.md#services_priority_get) | **GET** /projects/{project_name}/services/{service_name}/priorities/{priority_id} | Get services priority
+[**services_priority_list**](./Services.md#services_priority_list) | **GET** /projects/{project_name}/services/{service_name}/priorities | List services priorities
+[**services_priority_update**](./Services.md#services_priority_update) | **PATCH** /projects/{project_name}/services/{service_name}/priorities/{priority_id} | Update services priority
+[**services_rate_limit_create**](./Services.md#services_rate_limit_create) | **POST** /projects/{project_name}/services/{service_name}/rate-limits | Create services rate limit
+[**services_rate_limit_delete**](./Services.md#services_rate_limit_delete) | **DELETE** /projects/{project_name}/services/{service_name}/rate-limits/{rate_limit_id} | Delete services rate limit
+[**services_rate_limit_get**](./Services.md#services_rate_limit_get) | **GET** /projects/{project_name}/services/{service_name}/rate-limits/{rate_limit_id} | Get services rate limit
+[**services_rate_limit_list**](./Services.md#services_rate_limit_list) | **GET** /projects/{project_name}/services/{service_name}/rate-limits | List services rate limits
+[**services_rate_limit_update**](./Services.md#services_rate_limit_update) | **PATCH** /projects/{project_name}/services/{service_name}/rate-limits/{rate_limit_id} | Update services rate limit
 [**services_status_get**](./Services.md#services_status_get) | **GET** /projects/{project_name}/services/{service_name}/status | Get the service status
 [**services_update**](./Services.md#services_update) | **PATCH** /projects/{project_name}/services/{service_name} | Update service
-[**services_user_concurrency_limit_create**](./Services.md#services_user_concurrency_limit_create) | **POST** /projects/{project_name}/services/{service_name}/user-concurrency-limits | Create services user concurrency limit
-[**services_user_concurrency_limit_delete**](./Services.md#services_user_concurrency_limit_delete) | **DELETE** /projects/{project_name}/services/{service_name}/user-concurrency-limits/{user_id} | Delete services user concurrency limit
-[**services_user_concurrency_limit_get**](./Services.md#services_user_concurrency_limit_get) | **GET** /projects/{project_name}/services/{service_name}/user-concurrency-limits/{user_id} | Get services user concurrency limit
-[**services_user_concurrency_limit_list**](./Services.md#services_user_concurrency_limit_list) | **GET** /projects/{project_name}/services/{service_name}/user-concurrency-limits | List services user concurrency limits
-[**services_user_concurrency_limit_update**](./Services.md#services_user_concurrency_limit_update) | **PATCH** /projects/{project_name}/services/{service_name}/user-concurrency-limits/{user_id} | Update services user concurrency limit
-[**services_user_rate_limit_create**](./Services.md#services_user_rate_limit_create) | **POST** /projects/{project_name}/services/{service_name}/user-rate-limits | Create services user rate limit
-[**services_user_rate_limit_delete**](./Services.md#services_user_rate_limit_delete) | **DELETE** /projects/{project_name}/services/{service_name}/user-rate-limits/{user_id} | Delete services user rate limit
-[**services_user_rate_limit_get**](./Services.md#services_user_rate_limit_get) | **GET** /projects/{project_name}/services/{service_name}/user-rate-limits/{user_id} | Get services user rate limit
-[**services_user_rate_limit_list**](./Services.md#services_user_rate_limit_list) | **GET** /projects/{project_name}/services/{service_name}/user-rate-limits | List services user rate limits
-[**services_user_rate_limit_update**](./Services.md#services_user_rate_limit_update) | **PATCH** /projects/{project_name}/services/{service_name}/user-rate-limits/{user_id} | Update services user rate limit
+[**services_usage_limit_create**](./Services.md#services_usage_limit_create) | **POST** /projects/{project_name}/services/{service_name}/usage-limits | Create services usage limit
+[**services_usage_limit_delete**](./Services.md#services_usage_limit_delete) | **DELETE** /projects/{project_name}/services/{service_name}/usage-limits/{usage_limit_name} | Delete services usage limit
+[**services_usage_limit_get**](./Services.md#services_usage_limit_get) | **GET** /projects/{project_name}/services/{service_name}/usage-limits/{usage_limit_name} | Get services usage limit
+[**services_usage_limit_list**](./Services.md#services_usage_limit_list) | **GET** /projects/{project_name}/services/{service_name}/usage-limits | List services usage limits
+[**services_usage_limit_periods_list**](./Services.md#services_usage_limit_periods_list) | **GET** /projects/{project_name}/services/{service_name}/usage-limits/{usage_limit_name}/usage | List services usage limit periods
+[**services_usage_limit_update**](./Services.md#services_usage_limit_update) | **PATCH** /projects/{project_name}/services/{service_name}/usage-limits/{usage_limit_name} | Update services usage limit
 [**service_status**](./Status.md#service_status) | **GET** /status | Service status
 [**user_create**](./User.md#user_create) | **POST** /user | Create a new user
 [**user_delete**](./User.md#user_delete) | **DELETE** /user | Delete user

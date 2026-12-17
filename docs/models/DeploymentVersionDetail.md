@@ -33,7 +33,7 @@ Name | Type | Notes
 **has_request_method** | **bool** | [optional] [readonly]
 **has_requests_method** | **bool** | [optional] [readonly]
 **health_check** | [**HealthCheck**](HealthCheck.md) | [optional]
-**command** | **str** or **dict(str, str)** | [optional]
-**args** | **str** or **dict(str, str)** | [optional]
+**command** | **list[str]** | [optional]
+**args** | **list[str]** | [optional]
 
 

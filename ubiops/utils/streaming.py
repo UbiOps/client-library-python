@@ -1,20 +1,28 @@
+from __future__ import annotations
+
 import json
 import requests
+
+from collections.abc import Iterator
+from typing import TYPE_CHECKING, Any
 
 from ubiops.exceptions import UbiOpsException
 from ubiops.models import DeploymentRequestCreateResponse, PipelineRequestCreateResponse
 
+if TYPE_CHECKING:
+    from ubiops.api_client import ApiClient
+
 
 def stream_request(
-    client,
-    project_name,
-    reference_type,
-    reference_name,
-    version=None,
-    data=None,
-    timeout=3600,
-    full_response=False,
-):
+    client: ApiClient,
+    project_name: str,
+    reference_type: str,
+    reference_name: str,
+    version: str | None = None,
+    data: str | dict[str, Any] | list[dict[str, Any]] | None = None,
+    timeout: int = 3600,
+    full_response: bool = False,
+) -> Iterator[str | DeploymentRequestCreateResponse | PipelineRequestCreateResponse]:
     """
     Create a streaming request to a deployment or pipeline version
 
@@ -29,13 +37,15 @@ def stream_request(
     :return: partial results of the request and, if requested, the full response at the end of the request
     """
 
-    headers = {"Accept": "text/event-stream", "User-Agent": client.user_agent}
+    headers: dict[str, str] = {"Accept": "text/event-stream", "User-Agent": client.user_agent}
     if "Authorization" in client.configuration.api_key:
-        headers["Authorization"] = client.configuration.get_api_key_with_prefix("Authorization")
+        api_key = client.configuration.get_api_key_with_prefix("Authorization")
+        if api_key:
+            headers["Authorization"] = api_key
 
     if isinstance(data, str):
         headers["Content-Type"] = client.select_header_content_type(["text/plain"])
-    elif isinstance(data, dict) or isinstance(data, list):
+    elif data is None or isinstance(data, dict) or isinstance(data, list):
         headers["Content-Type"] = client.select_header_content_type(["application/json"])
         data = json.dumps(data)
     else:
@@ -53,15 +63,15 @@ def stream_request(
     stream_response = requests.post(
         url=url,
         headers=headers,
-        data=data if data is not None else "",
+        data=data,
         stream=True,
         params={"timeout": timeout},
         verify=client.rest_client.verify,
         cert=client.rest_client.cert,
     )
 
-    for line in stream_response.iter_lines():
-        line = line.decode("utf-8")
+    for raw_line in stream_response.iter_lines():
+        line = raw_line.decode("utf-8")
         if line.startswith("data:"):
             yield line[5:]
         elif not line.startswith("event:") and not line.startswith("update:") and line != "":
@@ -90,14 +100,14 @@ def stream_request(
 
 
 def stream_deployment_request(
-    client,
-    project_name,
-    deployment_name,
-    version=None,
-    data=None,
-    timeout=3600,
-    full_response=False,
-):
+    client: ApiClient,
+    project_name: str,
+    deployment_name: str,
+    version: str | None = None,
+    data: str | dict[str, Any] | list[dict[str, Any]] | None = None,
+    timeout: int = 3600,
+    full_response: bool = False,
+) -> Iterator[str | DeploymentRequestCreateResponse | PipelineRequestCreateResponse]:
     """
     Create a streaming request to a deployment version
 
@@ -125,14 +135,14 @@ def stream_deployment_request(
 
 
 def stream_pipeline_request(
-    client,
-    project_name,
-    pipeline_name,
-    version=None,
-    data=None,
-    timeout=7200,
-    full_response=False,
-):
+    client: ApiClient,
+    project_name: str,
+    pipeline_name: str,
+    version: str | None = None,
+    data: str | dict[str, Any] | list[dict[str, Any]] | None = None,
+    timeout: int = 7200,
+    full_response: bool = False,
+) -> Iterator[str | DeploymentRequestCreateResponse | PipelineRequestCreateResponse]:
     """
     Create a streaming request to a pipeline version
 

@@ -6,11 +6,15 @@ UbiOps
 Client Library to interact with the UbiOps API.
 """
 
+from __future__ import annotations
+
+from typing import Any
+
 from ubiops.models.deployment_version_create import DeploymentVersionCreate
 
 
 class ExperimentCreate(DeploymentVersionCreate):
-    openapi_types = {
+    openapi_types: dict[str, str] = {
         "name": "str",
         "environment": "str",  # deprecated
         "environment_name": "str",
@@ -25,7 +29,7 @@ class ExperimentCreate(DeploymentVersionCreate):
         "default_bucket": "str",
     }
 
-    attribute_map = {
+    attribute_map: dict[str, str] = {
         "name": "name",
         "environment": "environment",  # deprecated
         "environment_name": "environment_name",
@@ -42,20 +46,20 @@ class ExperimentCreate(DeploymentVersionCreate):
 
     def __init__(
         self,
-        name=None,
-        environment=None,
-        environment_name=None,
-        environment_tag=None,
-        instance_type=None,
-        instance_type_group_id=None,
-        instance_type_group_name=None,
-        description=None,
-        labels=None,
-        request_retention_time=None,
-        request_retention_mode="full",
-        default_bucket=None,
-        **kwargs,
-    ):
+        name: str | None = None,
+        environment: str | None = None,
+        environment_name: str | None = None,
+        environment_tag: str | None = None,
+        instance_type: str | None = None,
+        instance_type_group_id: str | None = None,
+        instance_type_group_name: str | None = None,
+        description: str | None = None,
+        labels: dict[str, str] | None = None,
+        request_retention_time: int | None = None,
+        request_retention_mode: str | None = "full",
+        default_bucket: str | None = None,
+        **kwargs: Any,
+    ) -> None:
         """
         ExperimentCreate
         """
@@ -77,15 +81,15 @@ class ExperimentCreate(DeploymentVersionCreate):
             **kwargs,
         )
 
-        self._name = None
-        self._default_bucket = None
+        self._name: Any = None
+        self._default_bucket: Any = None
 
         self.name = name
         if default_bucket is not None:
             self.default_bucket = default_bucket
 
     @property
-    def name(self):
+    def name(self) -> str:
         """
         Gets the name of this ExperimentCreate
 
@@ -95,7 +99,7 @@ class ExperimentCreate(DeploymentVersionCreate):
         return self._name
 
     @name.setter
-    def name(self, name):
+    def name(self, name: str | None) -> None:
         """
         Sets the name of this ExperimentCreate
 
@@ -113,7 +117,7 @@ class ExperimentCreate(DeploymentVersionCreate):
         self._name = name
 
     @property
-    def default_bucket(self):
+    def default_bucket(self) -> str | None:
         """
         Gets the default_bucket of this ExperimentCreate
 
@@ -123,7 +127,7 @@ class ExperimentCreate(DeploymentVersionCreate):
         return self._default_bucket
 
     @default_bucket.setter
-    def default_bucket(self, default_bucket):
+    def default_bucket(self, default_bucket: str | None) -> None:
         """
         Sets the default_bucket of this ExperimentCreate
 

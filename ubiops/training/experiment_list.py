@@ -6,11 +6,18 @@ UbiOps
 Client Library to interact with the UbiOps API.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
 from ubiops.models.deployment_version_list import DeploymentVersionList
+
+if TYPE_CHECKING:
+    import datetime
 
 
 class ExperimentList(DeploymentVersionList):
-    openapi_types = {
+    openapi_types: dict[str, str] = {
         "id": "str",
         "name": "str",
         "environment_name": "str",
@@ -24,7 +31,7 @@ class ExperimentList(DeploymentVersionList):
         "last_updated": "datetime",
     }
 
-    attribute_map = {
+    attribute_map: dict[str, str] = {
         "id": "id",
         "name": "name",
         "environment_name": "environment_name",
@@ -40,19 +47,19 @@ class ExperimentList(DeploymentVersionList):
 
     def __init__(
         self,
-        id=None,
-        name=None,
-        environment_name=None,
-        environment_tag=None,
-        status=None,
-        active_revision=None,
-        latest_revision=None,
-        instance_type=None,
-        labels=None,
-        creation_date=None,
-        last_updated=None,
-        **kwargs,
-    ):
+        id: str | None = None,
+        name: str | None = None,
+        environment_name: str | None = None,
+        environment_tag: str | None = None,
+        status: str | None = None,
+        active_revision: str | None = None,
+        latest_revision: str | None = None,
+        instance_type: str | None = None,
+        labels: dict[str, str] | None = None,
+        creation_date: datetime.datetime | str | None = None,
+        last_updated: datetime.datetime | str | None = None,
+        **kwargs: Any,
+    ) -> None:
         """
         ExperimentList
         """
@@ -74,12 +81,12 @@ class ExperimentList(DeploymentVersionList):
             **kwargs,
         )
 
-        self._name = None
+        self._name: Any = None
 
         self.name = name
 
     @property
-    def name(self):
+    def name(self) -> str:
         """
         Gets the name of this ExperimentList
 
@@ -89,7 +96,7 @@ class ExperimentList(DeploymentVersionList):
         return self._name
 
     @name.setter
-    def name(self, name):
+    def name(self, name: str | None) -> None:
         """
         Sets the name of this ExperimentList
 

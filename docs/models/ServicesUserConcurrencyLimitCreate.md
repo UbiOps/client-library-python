@@ -4,7 +4,8 @@
 Name | Type | Notes
 ------------ | ------------- | -------------
 **id** | **str** | [optional] [readonly]
-**user_id** | **str** |
+**user_id** | **str** | [optional]
+**user_group** | **str** | [optional]
 **limit** | **int** |
 
 

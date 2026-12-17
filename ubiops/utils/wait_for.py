@@ -1,5 +1,9 @@
+from __future__ import annotations
+
 import datetime
 import time
+
+from typing import Any
 
 from ubiops import CoreApi
 from ubiops.api_client import ApiClient
@@ -16,13 +20,13 @@ FAILED_STATUSES = ["failed", "cancelled"]
 
 
 def _wait_for(
-    client,
-    retrieve_method,
-    retrieve_kwargs,
-    object_name="Deployment version",
-    timeout=1800,
-    quiet=False,
-):
+    client: ApiClient,
+    retrieve_method: str,
+    retrieve_kwargs: dict[str, Any],
+    object_name: str = "Deployment version",
+    timeout: float = 1800,
+    quiet: bool = False,
+) -> None:
     """
     Wait for base method. Prints status updates with dots if quiet=False.
 
@@ -78,15 +82,15 @@ def _wait_for(
 
 
 def _wait_for_logs(
-    client,
-    project_name,
-    query,
-    retrieve_method,
-    retrieve_kwargs,
-    object_name="Deployment version",
-    start=None,
-    timeout=1800,
-):
+    client: ApiClient,
+    project_name: str,
+    query: str,
+    retrieve_method: str,
+    retrieve_kwargs: dict[str, Any],
+    object_name: str = "Deployment version",
+    start: str | int | None = None,
+    timeout: float = 1800,
+) -> None:
     """
     Stream logs with the given filters and start date
 
@@ -101,8 +105,7 @@ def _wait_for_logs(
     """
 
     if start is None:
-        # Replace datetime.timezone.utc with datetime.UTC when Python 3.10 is no longer supported
-        start = datetime.datetime.now(tz=datetime.timezone.utc).isoformat(timespec="microseconds")
+        start = datetime.datetime.now(tz=datetime.UTC).isoformat(timespec="microseconds")
 
     retrieve_time = time.time()
     waiting_start_time = time.time()
@@ -169,16 +172,16 @@ def _wait_for_logs(
 
 
 def _wait_for_deployment_version_status(
-    client,
-    project_name,
-    deployment_name,
-    version,
-    start_date,
-    timeout=1800,
-    quiet=False,
-    stream_logs=False,
-    object_name="Deployment version",
-):
+    client: ApiClient,
+    project_name: str,
+    deployment_name: str,
+    version: str,
+    start_date: str | None,
+    timeout: float = 1800,
+    quiet: bool = False,
+    stream_logs: bool = False,
+    object_name: str = "Deployment version",
+) -> None:
     """
     Wait for a deployment version to be ready: wait for the status of the deployment version to be available. Use this
     as fallback for when you don't have the permission to retrieve the status of the environment.
@@ -229,16 +232,16 @@ def _wait_for_deployment_version_status(
 
 
 def _wait_for_deployment_version(
-    client,
-    project_name,
-    deployment_name,
-    version,
-    revision_id=None,
-    timeout=1800,
-    quiet=False,
-    stream_logs=False,
-    object_name="Deployment version",
-):
+    client: ApiClient,
+    project_name: str,
+    deployment_name: str,
+    version: str,
+    revision_id: str | None = None,
+    timeout: float = 1800,
+    quiet: bool = False,
+    stream_logs: bool = False,
+    object_name: str = "Deployment version",
+) -> None:
     """
     Wait for a deployment version to be ready: wait for the environment tag and deployment revision to complete. This
     function is used for both deployment versions and experiments.
@@ -268,45 +271,52 @@ def _wait_for_deployment_version(
     if not revision_id:
         revision_id = version_data.latest_revision
 
-    try:
-        wait_for_environment(
-            client=client,
-            project_name=project_name,
-            environment_name=version_data.environment_name,
-            tag_name=version_data.environment_tag,
-            timeout=timeout,
-            quiet=quiet,
-            stream_logs=stream_logs,
-        )
-    except ApiException as e:
-        if e.status == 403:
-            # In case you don't have permission to retrieve the environment status, use the deployment version status
-            _wait_for_deployment_version_status(
+    if version_data.environment_name:
+        try:
+            wait_for_environment(
                 client=client,
                 project_name=project_name,
-                deployment_name=deployment_name,
-                version=version,
-                start_date=version_data.last_updated.isoformat(timespec="milliseconds"),
+                environment_name=version_data.environment_name,
+                tag_name=version_data.environment_tag,
                 timeout=timeout,
                 quiet=quiet,
                 stream_logs=stream_logs,
-                object_name="Deployment version",
             )
-        else:
-            raise
+        except ApiException as e:
+            if e.status == 403:
+                # In case you don't have permission to retrieve the environment status, use the deployment version
+                # status
+                _wait_for_deployment_version_status(
+                    client=client,
+                    project_name=project_name,
+                    deployment_name=deployment_name,
+                    version=version,
+                    start_date=(
+                        version_data.last_updated.isoformat(timespec="milliseconds")
+                        if version_data.last_updated
+                        else None
+                    ),
+                    timeout=timeout,
+                    quiet=quiet,
+                    stream_logs=stream_logs,
+                    object_name="Deployment version",
+                )
+            else:
+                raise
 
     elapsed_time = time.time() - start_time
 
-    wait_for_revision(
-        client=client,
-        project_name=project_name,
-        deployment_name=deployment_name,
-        version=version,
-        revision_id=revision_id,
-        timeout=timeout - elapsed_time,
-        quiet=quiet,
-        stream_logs=stream_logs,
-    )
+    if revision_id:
+        wait_for_revision(
+            client=client,
+            project_name=project_name,
+            deployment_name=deployment_name,
+            version=version,
+            revision_id=revision_id,
+            timeout=timeout - elapsed_time,
+            quiet=quiet,
+            stream_logs=stream_logs,
+        )
 
     if not quiet:
         version_data = CoreApi(client).deployment_versions_get(
@@ -316,15 +326,15 @@ def _wait_for_deployment_version(
 
 
 def _wait_for_logs_deployment_request(
-    client,
-    project_name,
-    deployment_name,
-    request_id,
-    retrieve_method,
-    retrieve_kwargs,
-    timeout=1800,
-    object_name="Deployment request",
-):
+    client: ApiClient,
+    project_name: str,
+    deployment_name: str,
+    request_id: str,
+    retrieve_method: str,
+    retrieve_kwargs: dict[str, Any],
+    timeout: float = 1800,
+    object_name: str = "Deployment request",
+) -> None:
     """
     Wait for a deployment request to be completed and stream logs while waiting. This function is used for deployment
     (version) requests, experiment runs and deployment requests that are part of a pipeline request.
@@ -354,13 +364,13 @@ def _wait_for_logs_deployment_request(
 
 
 def _wait_for_logs_pipeline_request(
-    client,
-    project_name,
-    retrieve_method,
-    retrieve_kwargs,
-    object_name="Pipeline request",
-    timeout=1800,
-):
+    client: ApiClient,
+    project_name: str,
+    retrieve_method: str,
+    retrieve_kwargs: dict[str, Any],
+    object_name: str = "Pipeline request",
+    timeout: float = 1800,
+) -> None:
     """
     Wait for a pipeline request to be completed and stream logs while waiting
 
@@ -447,15 +457,15 @@ def _wait_for_logs_pipeline_request(
 
 
 def wait_for_deployment_version(
-    client,
-    project_name,
-    deployment_name,
-    version,
-    revision_id=None,
-    timeout=1800,
-    quiet=False,
-    stream_logs=False,
-):
+    client: ApiClient,
+    project_name: str,
+    deployment_name: str,
+    version: str,
+    revision_id: str | None = None,
+    timeout: float = 1800,
+    quiet: bool = False,
+    stream_logs: bool = False,
+) -> None:
     """
     Wait for a deployment version to be ready: wait for the environment tag and deployment revision to complete
 
@@ -489,14 +499,14 @@ def wait_for_deployment_version(
 
 
 def wait_for_experiment(
-    client,
-    project_name,
-    experiment_name,
-    revision_id=None,
-    timeout=1800,
-    quiet=False,
-    stream_logs=False,
-):
+    client: ApiClient,
+    project_name: str,
+    experiment_name: str,
+    revision_id: str | None = None,
+    timeout: float = 1800,
+    quiet: bool = False,
+    stream_logs: bool = False,
+) -> None:
     """
     Wait for an experiment to be ready
 
@@ -529,8 +539,14 @@ def wait_for_experiment(
 
 
 def wait_for_environment(
-    client, project_name, environment_name, tag_name=None, timeout=1800, quiet=False, stream_logs=False
-):
+    client: ApiClient,
+    project_name: str,
+    environment_name: str,
+    tag_name: str | None = None,
+    timeout: float = 1800,
+    quiet: bool = False,
+    stream_logs: bool = False,
+) -> None:
     """
     Wait for an environment tag to be ready
 
@@ -584,7 +600,9 @@ def wait_for_environment(
                 retrieve_method=retrieve_method,
                 retrieve_kwargs=retrieve_kwargs,
                 object_name="Environment",
-                start=environment.last_updated.isoformat(timespec="milliseconds"),
+                start=(
+                    environment.last_updated.isoformat(timespec="milliseconds") if environment.last_updated else None
+                ),
                 timeout=timeout,
             )
         else:
@@ -601,15 +619,15 @@ def wait_for_environment(
 
 
 def wait_for_revision(
-    client,
-    project_name,
-    deployment_name,
-    version,
-    revision_id,
-    timeout=1800,
-    quiet=False,
-    stream_logs=False,
-):
+    client: ApiClient,
+    project_name: str,
+    deployment_name: str,
+    version: str,
+    revision_id: str,
+    timeout: float = 1800,
+    quiet: bool = False,
+    stream_logs: bool = False,
+) -> None:
     """
     Wait for a deployment revision to be ready
 
@@ -664,14 +682,14 @@ def wait_for_revision(
 
 
 def wait_for_deployment_request(
-    client,
-    project_name,
-    deployment_name,
-    request_id,
-    timeout=1800,
-    quiet=False,
-    stream_logs=False,
-):
+    client: ApiClient,
+    project_name: str,
+    deployment_name: str,
+    request_id: str,
+    timeout: float = 1800,
+    quiet: bool = False,
+    stream_logs: bool = False,
+) -> None:
     """
     Wait for a deployment request to be completed
 
@@ -723,15 +741,15 @@ def wait_for_deployment_request(
 
 
 def wait_for_deployment_version_request(
-    client,
-    project_name,
-    deployment_name,
-    version,
-    request_id,
-    timeout=1800,
-    quiet=False,
-    stream_logs=False,
-):
+    client: ApiClient,
+    project_name: str,
+    deployment_name: str,
+    version: str,
+    request_id: str,
+    timeout: float = 1800,
+    quiet: bool = False,
+    stream_logs: bool = False,
+) -> None:
     """
     Wait for a deployment version request to be completed
 
@@ -785,14 +803,14 @@ def wait_for_deployment_version_request(
 
 
 def wait_for_experiment_run(
-    client,
-    project_name,
-    experiment_name,
-    run_id,
-    timeout=1800,
-    quiet=False,
-    stream_logs=False,
-):
+    client: ApiClient,
+    project_name: str,
+    experiment_name: str,
+    run_id: str,
+    timeout: float = 1800,
+    quiet: bool = False,
+    stream_logs: bool = False,
+) -> None:
     """
     Wait for an experiment run to be completed
 
@@ -845,14 +863,14 @@ def wait_for_experiment_run(
 
 
 def wait_for_pipeline_request(
-    client,
-    project_name,
-    pipeline_name,
-    request_id,
-    timeout=1800,
-    quiet=False,
-    stream_logs=False,
-):
+    client: ApiClient,
+    project_name: str,
+    pipeline_name: str,
+    request_id: str,
+    timeout: float = 1800,
+    quiet: bool = False,
+    stream_logs: bool = False,
+) -> None:
     """
     Wait for a pipeline request to be completed
 
@@ -902,15 +920,15 @@ def wait_for_pipeline_request(
 
 
 def wait_for_pipeline_version_request(
-    client,
-    project_name,
-    pipeline_name,
-    version,
-    request_id,
-    timeout=1800,
-    quiet=False,
-    stream_logs=False,
-):
+    client: ApiClient,
+    project_name: str,
+    pipeline_name: str,
+    version: str,
+    request_id: str,
+    timeout: float = 1800,
+    quiet: bool = False,
+    stream_logs: bool = False,
+) -> None:
     """
     Wait for a pipeline version request to be completed
 
@@ -960,7 +978,13 @@ def wait_for_pipeline_version_request(
         pass
 
 
-def wait_for_export(client, project_name, export_id, timeout=1800, quiet=False):
+def wait_for_export(
+    client: ApiClient,
+    project_name: str,
+    export_id: str,
+    timeout: float = 1800,
+    quiet: bool = False,
+) -> None:
     """
     Wait for an export to be completed
 
@@ -987,7 +1011,13 @@ def wait_for_export(client, project_name, export_id, timeout=1800, quiet=False):
         pass
 
 
-def wait_for_import(client, project_name, import_id, timeout=1800, quiet=False):
+def wait_for_import(
+    client: ApiClient,
+    project_name: str,
+    import_id: str,
+    timeout: float = 1800,
+    quiet: bool = False,
+) -> None:
     """
     Wait for an import to be completed or ready for confirmation
 

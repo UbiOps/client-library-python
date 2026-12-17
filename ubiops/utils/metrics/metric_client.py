@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import hashlib
 import logging
 import os
@@ -21,7 +23,13 @@ class MetricClient(threading.Thread):
     frequency and sends them to the API.
     """
 
-    def __init__(self, project_name, api_client=None, insert_frequency=60, debug=False):
+    def __init__(
+        self,
+        project_name: str,
+        api_client: ubiops.ApiClient | None = None,
+        insert_frequency: int = 60,
+        debug: bool = False,
+    ) -> None:
         """
         Initialize the metrics client.
 
@@ -53,11 +61,11 @@ class MetricClient(threading.Thread):
             self._initialize_client()
         self.core_api = ubiops.CoreApi(api_client=self.api_client)
 
-        self.timeseries = {}
+        self.timeseries: dict[str, TimeSeries] = {}
 
-        self.metrics_queue = queue.Queue()
+        self.metrics_queue: queue.Queue[Metric] = queue.Queue()
 
-    def _initialize_client(self):
+    def _initialize_client(self) -> None:
         """
         Infer api_url and api_token from environment variables and initialize the client library with them
         """
@@ -78,7 +86,7 @@ class MetricClient(threading.Thread):
 
         self.api_client = ubiops.ApiClient(configuration=configuration)
 
-    def stop(self, timeout=None):
+    def stop(self, timeout: float | None = None) -> None:
         """
         Stop the thread
 
@@ -92,7 +100,7 @@ class MetricClient(threading.Thread):
             # By default, wait for an entire interval with some additional delay for inserting the metrics
             self.join(timeout=self.insert_frequency + 5)
 
-    def run(self):
+    def run(self) -> None:
         """
         Every <insert_frequency> seconds push available data points to the API
         """
@@ -113,11 +121,11 @@ class MetricClient(threading.Thread):
                 timeseries.insert(metric=metric)
 
             # Process existing timeseries and convert them into a format suitable for the API
-            data = []
+            data: list[ubiops.TimeSeriesDataCreate | dict] = []
             data_count = 0
-            timeseries_names = []
+            timeseries_names: list[str] = []
             for identifier in list(self.timeseries.keys()):
-                timeseries = self.timeseries.get(identifier)
+                timeseries = self.timeseries[identifier]
                 timeseries_values = timeseries.get_values_formatted()
                 if timeseries_values:
                     data_count += len(timeseries_values.get("data", []))
@@ -143,7 +151,7 @@ class MetricClient(threading.Thread):
                         f"for metrics {timeseries_names}: {e}"
                     )
 
-    def get_timeseries(self, metric):
+    def get_timeseries(self, metric: Metric) -> TimeSeries:
         """
         Get the timeseries for the given metric. Create a new timeseries if necessary
 
@@ -160,7 +168,7 @@ class MetricClient(threading.Thread):
         return timeseries
 
     @staticmethod
-    def _get_timeseries_identifier(metric):
+    def _get_timeseries_identifier(metric: Metric) -> str:
         """
         Get a unique identifier for the timeseries. 'metric.name' may not be unique and exist for different labels.
 
@@ -175,7 +183,7 @@ class MetricClient(threading.Thread):
 
         return hashlib.md5(string=hash_string.encode(encoding="utf-8")).hexdigest()
 
-    def log_metric(self, metric_name, labels, value):
+    def log_metric(self, metric_name: str, labels: dict[str, str], value: float) -> None:
         """
         Method to insert metrics.
 

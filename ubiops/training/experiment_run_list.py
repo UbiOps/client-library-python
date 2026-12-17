@@ -6,12 +6,19 @@ UbiOps
 Client Library to interact with the UbiOps API.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
 from ubiops.training.constants import DEFAULT_TRAINING_DEPLOYMENT_NAME
 from ubiops.models.deployment_request_list import DeploymentRequestList
 
+if TYPE_CHECKING:
+    import datetime
+
 
 class ExperimentRunList(DeploymentRequestList):
-    openapi_types = {
+    openapi_types: dict[str, str] = {
         "id": "str",
         "experiment": "str",
         "status": "str",
@@ -21,7 +28,7 @@ class ExperimentRunList(DeploymentRequestList):
         "time_completed": "datetime",
     }
 
-    attribute_map = {
+    attribute_map: dict[str, str] = {
         "id": "id",
         "experiment": "experiment",
         "status": "status",
@@ -33,15 +40,15 @@ class ExperimentRunList(DeploymentRequestList):
 
     def __init__(
         self,
-        id=None,
-        experiment=None,
-        status=None,
-        success=None,
-        time_created=None,
-        time_started=None,
-        time_completed=None,
-        **kwargs,
-    ):
+        id: str | None = None,
+        experiment: str | None = None,
+        status: str | None = None,
+        success: bool | None = None,
+        time_created: datetime.datetime | str | None = None,
+        time_started: datetime.datetime | str | None = None,
+        time_completed: datetime.datetime | str | None = None,
+        **kwargs: Any,
+    ) -> None:
         """
         ExperimentRunList
         """
@@ -60,12 +67,12 @@ class ExperimentRunList(DeploymentRequestList):
             **kwargs,
         )
 
-        self._experiment = None
+        self._experiment: Any = None
 
         self.experiment = experiment
 
     @property
-    def experiment(self):
+    def experiment(self) -> str | None:
         """
         Gets the experiment of this ExperimentRunList
 
@@ -75,7 +82,7 @@ class ExperimentRunList(DeploymentRequestList):
         return self._experiment
 
     @experiment.setter
-    def experiment(self, experiment):
+    def experiment(self, experiment: str | None) -> None:
         """
         Sets the experiment of this ExperimentRunList
 

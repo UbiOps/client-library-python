@@ -15,7 +15,6 @@ Method | HTTP request | Description
 [**organizations_resource_usage**](./Organizations.md#organizations_resource_usage) | **GET** /organizations/{organization_name}/resources | Get resource usage
 [**organizations_update**](./Organizations.md#organizations_update) | **PATCH** /organizations/{organization_name} | Update details of an organization
 [**organizations_usage_get**](./Organizations.md#organizations_usage_get) | **GET** /organizations/{organization_name}/usage | Get organization usage
-[**vouchers_get**](./Organizations.md#vouchers_get) | **GET** /vouchers/{code} | Get voucher
 
 
 # **organization_users_create**
@@ -814,55 +813,6 @@ Name | Type | Notes
 ### Return type
 
 [**OrganizationUsage**](./models/OrganizationUsage.md)
-
-### Authorization
-
-[API token](https://ubiops.com/docs/organizations/service-users)
-
-[[Back to top]](#)
-
-# **vouchers_get**
-> Voucher vouchers_get(code)
-
-Get voucher
-
-## Description
-Get the description of a voucher from its code
-
-### Response Structure
-
-- `description`: Description of the voucher
-
-## Response Examples
-
-```
-{
-  "description": "Voucher for workshop with GPUs"
-}
-```
-
-### Example
-
-Initialize [**core_api**](./CoreApi.md#example) using your credentials.
-
-```python
-code = 'code_example' # str
-
-# Get voucher
-api_response = core_api.vouchers_get(code)
-print(api_response)
-```
-
-### Parameters
-
-
-Name | Type | Notes
-------------- | ------------- | -------------
- **code** | **str** | 
-
-### Return type
-
-[**Voucher**](./models/Voucher.md)
 
 ### Authorization
 

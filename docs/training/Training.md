@@ -530,7 +530,7 @@ Helper function to update a training experiment
 ```
 {
   "name": "my-experiment-new-name",
-  "environment": "python3.8"
+  "environment": "ubiops-ubuntu24-04-python3-13"
 }
 ```
 
@@ -538,7 +538,7 @@ Helper function to update a training experiment
 {
   "name": "my-experiment-new-name",
   "description": "My new description",
-  "environment": "python3.8",
+  "environment": "ubiops-ubuntu24-04-python3-13",
   "instance_type_group_name": "4096 MB + 1 vCPU",
   "default_bucket": "default",
   "labels": {

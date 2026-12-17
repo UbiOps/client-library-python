@@ -1,8 +1,12 @@
+from __future__ import annotations
+
 import logging
 import random
 import string
 
 import re  # noqa: F401
+
+from typing import TYPE_CHECKING, Any
 
 import ubiops.exceptions
 from ubiops import CoreApi
@@ -15,11 +19,25 @@ from ubiops.training.constants import (
     TEMPLATE_DEPLOYMENT_NAME,
 )
 
+if TYPE_CHECKING:
+    from ubiops.models.environment_variable_create import EnvironmentVariableCreate
+    from ubiops.models.environment_variable_list import EnvironmentVariableList
+    from ubiops.models.inherited_environment_variable_list import InheritedEnvironmentVariableList
+    from ubiops.training.experiment_create import ExperimentCreate
+    from ubiops.training.experiment_detail import ExperimentDetail
+    from ubiops.training.experiment_list import ExperimentList
+    from ubiops.training.experiment_run_create import ExperimentRunCreate
+    from ubiops.training.experiment_run_create_response import ExperimentRunCreateResponse
+    from ubiops.training.experiment_run_detail import ExperimentRunDetail
+    from ubiops.training.experiment_run_list import ExperimentRunList
+    from ubiops.training.experiment_run_update import ExperimentRunUpdate
+    from ubiops.training.experiment_update import ExperimentUpdate
+
 logger = logging.getLogger("Training")
 
 
 class Training(object):
-    def __init__(self, api_client=None):
+    def __init__(self, api_client: ApiClient | None = None) -> None:
         if api_client is None:
             api_client = ApiClient()
         self.api_client = api_client
@@ -30,7 +48,7 @@ class Training(object):
         self.training_deployment_name = DEFAULT_TRAINING_DEPLOYMENT_NAME
 
     @staticmethod
-    def wrap_exception(exception):
+    def wrap_exception(exception: ApiException) -> ApiException:
         """
         Wrap exception handling into better readable exceptions for training
 
@@ -57,7 +75,7 @@ class Training(object):
                 exception.body = exception.body.replace(i, j)
         return exception
 
-    def initialize(self, project_name):
+    def initialize(self, project_name: str) -> None:
         """
         Initialize the training feature for the given project
 
@@ -71,7 +89,7 @@ class Training(object):
         except ApiException as e:
             raise self.wrap_exception(e)
 
-    def _verify_deployment_exists(self, project_name):
+    def _verify_deployment_exists(self, project_name: str) -> None:
         """
         Check if the training deployment exists
 
@@ -91,13 +109,16 @@ class Training(object):
             else:
                 raise
 
-    def _verify_environment_exists(self, project_name, environment_name):
+    def _verify_environment_exists(self, project_name: str, environment_name: str | None) -> None:
         """
         Check if the environment exists
 
         :param str project_name: the name of the project
         :param str environment_name: the name of the environment of which to check the existence
         """
+
+        if not environment_name:
+            raise ApiValueError("Missing the required parameter `environment_name`")
 
         # Get the environment. If not existing it will throw an exception.
         try:
@@ -112,7 +133,7 @@ class Training(object):
             else:
                 raise
 
-    def _verify_bucket_exists(self, project_name, bucket):
+    def _verify_bucket_exists(self, project_name: str, bucket: str) -> None:
         """
         Check if the bucket exists
 
@@ -133,7 +154,7 @@ class Training(object):
             else:
                 raise
 
-    def _get_template_deployment(self):
+    def _get_template_deployment(self) -> tuple[str | None, dict[str, Any]]:
         """
         Get the training template deployment
 
@@ -154,7 +175,7 @@ class Training(object):
                 raise ApiException(
                     status=500,
                     reason="Internal Error",
-                    body="Could not obtain a template training deployment",
+                    body="Training is disabled for the project",
                 )
 
             return training_template_deployment_id, training_template_deployment
@@ -162,10 +183,10 @@ class Training(object):
             raise ApiException(
                 status=500,
                 reason="Internal Error",
-                body="Could not obtain a template training deployment",
+                body="Training is disabled for the project",
             )
 
-    def _get_default_bucket(self, project_name, experiment_name):
+    def _get_default_bucket(self, project_name: str, experiment_name: str) -> str:
         """
         Get the default bucket for the experiment
 
@@ -180,7 +201,7 @@ class Training(object):
                 version=experiment_name,
             )
             for env_var in env_vars:
-                if env_var.name == DEFAULT_TRAINING_BUCKET_NAME:
+                if env_var.name == DEFAULT_TRAINING_BUCKET_NAME and env_var.value:
                     return env_var.value
 
         except ApiException as e:
@@ -188,7 +209,7 @@ class Training(object):
 
         return "default"
 
-    def _update_default_bucket(self, project_name, experiment_name, bucket_name):
+    def _update_default_bucket(self, project_name: str, experiment_name: str, bucket_name: str) -> None:
         """
         Update the default bucket for the experiment
 
@@ -231,7 +252,7 @@ class Training(object):
             raise self.wrap_exception(e)
 
     @staticmethod
-    def _random_string(str_length):
+    def _random_string(str_length: int) -> str:
         """
         Create a random string of the given length
 
@@ -240,7 +261,7 @@ class Training(object):
 
         return "".join(random.choice(string.ascii_letters.lower()) for _ in range(str_length))
 
-    def experiments_create(self, project_name, data, **kwargs):
+    def experiments_create(self, project_name: str, data: ExperimentCreate | dict, **kwargs: Any) -> ExperimentList:
         """
         Create a new experiment
 
@@ -341,7 +362,7 @@ class Training(object):
 
         return ExperimentList(name=deployment_version.version, **deployment_version.to_dict())
 
-    def experiments_delete(self, project_name, experiment_name, **kwargs):
+    def experiments_delete(self, project_name: str, experiment_name: str, **kwargs: Any) -> None:
         """
         Delete experiment
 
@@ -370,7 +391,7 @@ class Training(object):
         except ApiException as e:
             raise self.wrap_exception(e)
 
-    def experiments_get(self, project_name, experiment_name, **kwargs):
+    def experiments_get(self, project_name: str, experiment_name: str, **kwargs: Any) -> ExperimentDetail:
         """
         Get experiment
 
@@ -410,7 +431,7 @@ class Training(object):
             **deployment_version.to_dict(),
         )
 
-    def experiments_list(self, project_name, **kwargs):
+    def experiments_list(self, project_name: str, **kwargs: Any) -> list[ExperimentList]:
         """
         List experiments
 
@@ -439,7 +460,9 @@ class Training(object):
 
         return [ExperimentList(name=version.version, **version.to_dict()) for version in deployment_versions]
 
-    def experiments_update(self, project_name, experiment_name, data, **kwargs):
+    def experiments_update(
+        self, project_name: str, experiment_name: str, data: ExperimentUpdate | dict, **kwargs: Any
+    ) -> ExperimentDetail:
         """
         Update an experiment
 
@@ -447,7 +470,7 @@ class Training(object):
         :param str experiment_name: the name of the experiment (required)
         :param ExperimentUpdate data: the details of the experiment (required)
 
-        :return: ExperimentUpdate
+        :return: ExperimentDetail
         """
 
         if project_name is None:
@@ -502,7 +525,9 @@ class Training(object):
             **deployment_version.to_dict(),
         )
 
-    def experiment_runs_create(self, project_name, experiment_name, data, **kwargs):
+    def experiment_runs_create(
+        self, project_name: str, experiment_name: str, data: ExperimentRunCreate | dict, **kwargs: Any
+    ) -> ExperimentRunCreateResponse:
         """
         Create experiment run
 
@@ -598,7 +623,7 @@ class Training(object):
             **deployment_version_request.to_dict(),
         )
 
-    def experiment_runs_delete(self, project_name, experiment_name, run_id, **kwargs):
+    def experiment_runs_delete(self, project_name: str, experiment_name: str, run_id: str, **kwargs: Any) -> None:
         """
         Delete run
 
@@ -633,7 +658,9 @@ class Training(object):
         except ApiException as e:
             raise self.wrap_exception(e)
 
-    def experiment_runs_get(self, project_name, experiment_name, run_id, **kwargs):
+    def experiment_runs_get(
+        self, project_name: str, experiment_name: str, run_id: str, **kwargs: Any
+    ) -> ExperimentRunDetail:
         """
         Get run
 
@@ -676,14 +703,14 @@ class Training(object):
 
         return ExperimentRunDetail(experiment=request.version, **request.to_dict())
 
-    def experiment_runs_list(self, project_name, experiment_name, **kwargs):
+    def experiment_runs_list(self, project_name: str, experiment_name: str, **kwargs: Any) -> list[ExperimentRunList]:
         """
         List runs
 
         :param str project_name: the name of the project (required)
         :param str experiment_name: the name of the experiment (required)
 
-        :return: list[EnvironmentRunList]
+        :return: list[ExperimentRunList]
         """
 
         if project_name is None:
@@ -712,7 +739,9 @@ class Training(object):
             for request in deployment_version_requests
         ]
 
-    def experiment_runs_update(self, project_name, experiment_name, run_id, data, **kwargs):
+    def experiment_runs_update(
+        self, project_name: str, experiment_name: str, run_id: str, data: ExperimentRunUpdate | dict, **kwargs: Any
+    ) -> Any:
         """
         Cancel a run
 
@@ -721,7 +750,7 @@ class Training(object):
         :param str run_id: the uid of the run (required)
         :param ExperimentRunUpdate data: the details of the experiment run (required)
 
-        :return: ExperimentRunUpdateResponse
+        :return: the updated run
         """
 
         if project_name is None:
@@ -759,7 +788,9 @@ class Training(object):
         except ApiException as e:
             raise self.wrap_exception(e)
 
-    def experiment_environment_variables_create(self, project_name, experiment_name, data, **kwargs):
+    def experiment_environment_variables_create(
+        self, project_name: str, experiment_name: str, data: EnvironmentVariableCreate | dict, **kwargs: Any
+    ) -> EnvironmentVariableList:
         """
         Create an environment variable for the experiment. Variables inherited from the project can be shadowed by
         creating a variable with the same name.
@@ -803,7 +834,9 @@ class Training(object):
         except ApiException as e:
             raise self.wrap_exception(e)
 
-    def experiment_environment_variables_delete(self, project_name, experiment_name, id, **kwargs):
+    def experiment_environment_variables_delete(
+        self, project_name: str, experiment_name: str, id: str, **kwargs: Any
+    ) -> None:
         """
         Delete experiment environment variable
 
@@ -838,7 +871,9 @@ class Training(object):
         except ApiException as e:
             raise self.wrap_exception(e)
 
-    def experiment_environment_variables_get(self, project_name, experiment_name, id, **kwargs):
+    def experiment_environment_variables_get(
+        self, project_name: str, experiment_name: str, id: str, **kwargs: Any
+    ) -> EnvironmentVariableList:
         """
         Get experiment environment variable
 
@@ -873,14 +908,16 @@ class Training(object):
         except ApiException as e:
             raise self.wrap_exception(e)
 
-    def experiment_environment_variables_list(self, project_name, experiment_name, **kwargs):
+    def experiment_environment_variables_list(
+        self, project_name: str, experiment_name: str, **kwargs: Any
+    ) -> list[InheritedEnvironmentVariableList]:
         """
         List experiment environment variables
 
         :param str project_name: the name of the project (required)
         :param str experiment_name: the name of the experiment (required)
 
-        :return: InheritedEnvironmentVariableList
+        :return: list[InheritedEnvironmentVariableList]
         """
 
         if project_name is None:
@@ -902,7 +939,9 @@ class Training(object):
         except ApiException as e:
             raise self.wrap_exception(e)
 
-    def experiment_environment_variables_update(self, project_name, experiment_name, id, data, **kwargs):
+    def experiment_environment_variables_update(
+        self, project_name: str, experiment_name: str, id: str, data: EnvironmentVariableCreate | dict, **kwargs: Any
+    ) -> EnvironmentVariableList:
         """
         Update an environment variable for the experiment. This cannot be used to update inherited variables; to change
         an inherited variable for a specific experiment you can create a variable with the same name for the experiment.

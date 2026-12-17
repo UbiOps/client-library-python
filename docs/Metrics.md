@@ -389,6 +389,7 @@ Aggregate metric data
 
 ## Description
 Aggregate metric data for given date, metrics and labels. Only data up to 2 minutes ago is accepted.
+The request body can be a single time series or a list of time series.
 
 ### Required Parameters
 
@@ -457,6 +458,7 @@ Create metric data
 
 ## Description
 Insert data points for a metric. Multiple metrics for different types is supported.
+The request body can be a single time series or a list of time series.
 
 ### Required Parameters
 
@@ -550,6 +552,15 @@ Available metrics for pipelines:
 - `pipelines.output_volume`: Volume of outgoing data in bytes
 - `pipelines.object_requests`: Number of object requests in a pipeline version
 - `pipelines.object_failed_requests`: Number of failed object requests in a pipeline version
+
+Available metrics for services:
+
+- `services.requests`: Number of requests to a service, including requests rejected because the service was at its concurrency limit. Unauthenticated requests are counted with the default priority 2. Requests rejected because of a usage, rate or user concurrency limit are not counted.
+- `services.queue_time`: Average time in seconds that a request waited in the queue of a service. This includes requests that did not have to wait, for which the queue time is considered to be 0 seconds.
+- `services.capacity_rejected_requests`: Number of requests to a service rejected with a 503 error, because the service was at its concurrency limit for longer than its queue timeout
+- `services.client_rejected_requests`: Number of requests to a service rejected because of a usage, rate or user concurrency limit
+- `services.input_tokens`: Number of input tokens in requests to a service
+- `services.output_tokens`: Number of output tokens in responses of a service
 
 ### Required Parameters
 

@@ -6,27 +6,41 @@ UbiOps
 Client Library to interact with the UbiOps API
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
 from ubiops.training.constants import DEFAULT_TRAINING_DEPLOYMENT_NAME
 from ubiops.models.deployment_request_batch_create_response import (
     DeploymentRequestBatchCreateResponse,
 )
 
+if TYPE_CHECKING:
+    import datetime
+
 
 class ExperimentRunCreateResponse(DeploymentRequestBatchCreateResponse):
-    openapi_types = {
+    openapi_types: dict[str, str] = {
         "id": "str",
         "experiment": "str",
         "status": "str",
         "time_created": "datetime",
     }
-    attribute_map = {
+    attribute_map: dict[str, str] = {
         "id": "id",
         "experiment": "experiment",
         "status": "status",
         "time_created": "time_created",
     }
 
-    def __init__(self, id=None, experiment=None, status=None, time_created=None, **kwargs):
+    def __init__(
+        self,
+        id: str | None = None,
+        experiment: str | None = None,
+        status: str | None = None,
+        time_created: datetime.datetime | str | None = None,
+        **kwargs: Any,
+    ) -> None:
         """
         ExperimentRunCreateResponse
         """
@@ -42,12 +56,12 @@ class ExperimentRunCreateResponse(DeploymentRequestBatchCreateResponse):
             **kwargs,
         )
 
-        self._experiment = None
+        self._experiment: Any = None
 
         self.experiment = experiment
 
     @property
-    def experiment(self):
+    def experiment(self) -> str | None:
         """
         Gets the experiment of this ExperimentRunCreateResponse
 
@@ -58,7 +72,7 @@ class ExperimentRunCreateResponse(DeploymentRequestBatchCreateResponse):
         return self._experiment
 
     @experiment.setter
-    def experiment(self, experiment):
+    def experiment(self, experiment: str | None) -> None:
         """
         Sets the experiment of this ExperimentRunCreateResponse
 

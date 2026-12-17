@@ -23,7 +23,7 @@ Name | Type | Notes
 **scaling_strategy** | **str** | [optional]
 **instance_processes** | **int** | [optional]
 **health_check** | [**HealthCheck**](HealthCheck.md) | [optional]
-**command** | **str** or **dict(str, str)** | [optional]
-**args** | **str** or **dict(str, str)** | [optional]
+**command** | **object** | [optional]
+**args** | **object** | [optional]
 
 

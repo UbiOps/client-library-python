@@ -6,11 +6,19 @@ UbiOps
 Client Library to interact with the UbiOps API.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
 from ubiops.models.deployment_version_detail import DeploymentVersionDetail
+
+if TYPE_CHECKING:
+    import datetime
+    from ubiops.models.deployment_version_port import DeploymentVersionPort
 
 
 class ExperimentDetail(DeploymentVersionDetail):
-    openapi_types = {
+    openapi_types: dict[str, str] = {
         "id": "str",
         "name": "str",
         "description": "str",
@@ -39,7 +47,7 @@ class ExperimentDetail(DeploymentVersionDetail):
         "default_bucket": "str",
     }
 
-    attribute_map = {
+    attribute_map: dict[str, str] = {
         "id": "id",
         "name": "name",
         "description": "description",
@@ -70,34 +78,34 @@ class ExperimentDetail(DeploymentVersionDetail):
 
     def __init__(
         self,
-        id=None,
-        name=None,
-        description=None,
-        environment_name=None,
-        environment_tag=None,
-        status=None,
-        active_revision=None,
-        latest_revision=None,
-        instance_type=None,
-        instance_type_group_id=None,
-        instance_type_group_name=None,
-        maximum_instances=None,
-        minimum_instances=None,
-        maximum_idle_time=None,
-        labels=None,
-        creation_date=None,
-        last_updated=None,
-        request_retention_time=None,
-        request_retention_mode=None,
-        maximum_queue_size=None,
-        restart_request_interruption=None,
-        ports=None,
-        last_file_upload=None,
-        has_request_method=None,
-        has_requests_method=None,
-        default_bucket=None,
-        **kwargs,
-    ):
+        id: str | None = None,
+        name: str | None = None,
+        description: str | None = None,
+        environment_name: str | None = None,
+        environment_tag: str | None = None,
+        status: str | None = None,
+        active_revision: str | None = None,
+        latest_revision: str | None = None,
+        instance_type: str | None = None,
+        instance_type_group_id: str | None = None,
+        instance_type_group_name: str | None = None,
+        maximum_instances: int | None = None,
+        minimum_instances: int | None = None,
+        maximum_idle_time: int | None = None,
+        labels: dict[str, str] | None = None,
+        creation_date: datetime.datetime | str | None = None,
+        last_updated: datetime.datetime | str | None = None,
+        request_retention_time: int | None = None,
+        request_retention_mode: str | None = None,
+        maximum_queue_size: int | None = None,
+        restart_request_interruption: bool | None = None,
+        ports: list[DeploymentVersionPort | dict] | None = None,
+        last_file_upload: datetime.datetime | str | None = None,
+        has_request_method: bool | None = None,
+        has_requests_method: bool | None = None,
+        default_bucket: str | None = None,
+        **kwargs: Any,
+    ) -> None:
         """
         ExperimentDetail
         """
@@ -134,15 +142,15 @@ class ExperimentDetail(DeploymentVersionDetail):
             **kwargs,
         )
 
-        self._name = None
-        self._default_bucket = None
+        self._name: Any = None
+        self._default_bucket: Any = None
 
         self.name = name
         if default_bucket is not None:
             self.default_bucket = default_bucket
 
     @property
-    def name(self):
+    def name(self) -> str:
         """
         Gets the name of this ExperimentDetail
 
@@ -152,7 +160,7 @@ class ExperimentDetail(DeploymentVersionDetail):
         return self._name
 
     @name.setter
-    def name(self, name):
+    def name(self, name: str | None) -> None:
         """
         Sets the name of this ExperimentDetail
 
@@ -172,7 +180,7 @@ class ExperimentDetail(DeploymentVersionDetail):
         self._name = name
 
     @property
-    def default_bucket(self):
+    def default_bucket(self) -> str:
         """
         Gets the default_bucket of this ExperimentDetail
 
@@ -182,7 +190,7 @@ class ExperimentDetail(DeploymentVersionDetail):
         return self._default_bucket
 
     @default_bucket.setter
-    def default_bucket(self, default_bucket):
+    def default_bucket(self, default_bucket: str | None) -> None:
         """
         Sets the default_bucket of this ExperimentDetail
 
