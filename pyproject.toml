@@ -1,10 +1,10 @@
 [project]
 name = "ubiops"
-version = "4.15.0"
+version = "4.16.0"
 description = "UbiOps"
 authors = [{name = "UbiOps"}]
 readme = "README_pypi.md"
-requires-python = ">=3.8"
+requires-python = ">=3.11"
 license = {text = "Apache 2.0"}
 dependencies = [
     "certifi>=14.05.14",
@@ -28,9 +28,12 @@ build-backend = "setuptools.build_meta"
 packages = {find = {exclude = ["test", "tests"]}}
 include-package-data = true
 
+[tool.setuptools.package-data]
+ubiops = ["py.typed"]
+
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = [

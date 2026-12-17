@@ -1,4 +1,8 @@
+from __future__ import annotations
+
 import datetime
+
+from typing import Any
 
 
 class Metric:
@@ -11,16 +15,15 @@ class Metric:
 
     """
 
-    def __init__(self, metric_name, labels, value):
+    def __init__(self, metric_name: str, labels: dict[str, str], value: float) -> None:
         self.name = metric_name
         self.labels = labels
         self.value = value
 
-        # Replace datetime.timezone.utc with datetime.UTC when Python 3.10 is no longer supported
-        self.timestamp = datetime.datetime.now(tz=datetime.timezone.utc)
+        self.timestamp = datetime.datetime.now(tz=datetime.UTC)
 
     @property
-    def name(self):
+    def name(self) -> str:
         """
         Get the metric name
         """
@@ -28,7 +31,7 @@ class Metric:
         return self._name
 
     @name.setter
-    def name(self, metric_name):
+    def name(self, metric_name: str) -> None:
         """
         Set the metric name
         """
@@ -36,7 +39,7 @@ class Metric:
         self._name = metric_name
 
     @property
-    def labels(self):
+    def labels(self) -> dict[str, str]:
         """
         Get the labels
         """
@@ -44,7 +47,7 @@ class Metric:
         return self._labels
 
     @labels.setter
-    def labels(self, labels):
+    def labels(self, labels: dict[str, str]) -> None:
         """
         Set the labels
 
@@ -59,20 +62,19 @@ class Metric:
         self._labels = labels
 
     @staticmethod
-    def _validate_label(label_name, label_value):
+    def _validate_label(label_name: str, label_value: str) -> None:
         """
         Validate a single label
 
         :param str label_name: the name of the label
         :param str label_value: the value of the label
-        :return: labels if valid
         """
 
         if not isinstance(label_name, str) or not isinstance(label_value, str):
             raise ValueError("Label name and value must be of type string")
 
     @property
-    def timestamp(self):
+    def timestamp(self) -> datetime.datetime:
         """
         Get the timestamp of the metric
         """
@@ -80,7 +82,7 @@ class Metric:
         return self._timestamp
 
     @timestamp.setter
-    def timestamp(self, timestamp):
+    def timestamp(self, timestamp: datetime.datetime) -> None:
         """
         Set the timestamp of the metric
         """
@@ -88,7 +90,7 @@ class Metric:
         self._timestamp = timestamp
 
     @property
-    def value(self):
+    def value(self) -> float:
         """
         Get the value of the metric
         """
@@ -96,7 +98,7 @@ class Metric:
         return self._value
 
     @value.setter
-    def value(self, value):
+    def value(self, value: float) -> None:
         """
         Set the value of the metric
         """
@@ -109,7 +111,7 @@ class TimeSeries:
     TimeSeries class defines a single TimeSeries that is being tracked.
     """
 
-    def __init__(self, metric_name, labels):
+    def __init__(self, metric_name: str, labels: dict[str, str]) -> None:
         """
         The TimeSeries class stores metrics for the same metric_name, labels combination.
 
@@ -120,16 +122,16 @@ class TimeSeries:
         self.metric_name = metric_name
         self.labels = labels
 
-        self.metrics = []
+        self.metrics: list[Metric] = []
 
-    def get_name(self):
+    def get_name(self) -> str:
         """
         Get the name of the timeseries. It contains the metric name + labels.
         """
 
         return f"{self.metric_name} {self.labels}"
 
-    def get_values(self):
+    def get_values(self) -> list[dict[str, Any]]:
         """
         Get value(s) from the metrics stored in memory
 
@@ -150,7 +152,7 @@ class TimeSeries:
         self.metrics.clear()
         return values
 
-    def get_values_formatted(self):
+    def get_values_formatted(self) -> dict[str, Any] | None:
         """
         Get averaged value(s) from the metrics stored in memory in a format accepted by the UbiOps API
 
@@ -177,7 +179,7 @@ class TimeSeries:
             return {"metric": self.metric_name, "labels": self.labels, "data": values}
         return None
 
-    def insert(self, metric):
+    def insert(self, metric: Metric) -> None:
         """
         The default method for inserting metric values
 

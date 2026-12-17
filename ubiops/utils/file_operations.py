@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import base64
 import logging
 import math
@@ -6,11 +8,13 @@ import pathlib
 import requests
 import tqdm
 
-from contextlib import nullcontext
+from collections.abc import Iterator
+from contextlib import AbstractContextManager, nullcontext
 from multiprocessing.pool import ThreadPool
 from os import path, stat, makedirs
 from shutil import make_archive
 from tqdm.utils import CallbackIOWrapper
+from typing import Any, BinaryIO, Self
 
 from ubiops import CoreApi
 from ubiops.api_client import ApiClient
@@ -22,7 +26,7 @@ from ubiops.exceptions import (
     ApiValueError,
     ApiTypeError,
 )
-from ubiops.models import FileCompleteMultipartUpload
+from ubiops.models import FileCompleteMultipartUpload, FileItem
 
 
 logger = logging.getLogger("FileOperations")
@@ -36,7 +40,7 @@ class UbiOpsFile:
     Utility class for UbiOps files
     """
 
-    def __init__(self, bucket, file):
+    def __init__(self, bucket: str, file: str) -> None:
         """
         Initialize UbiOps File with bucket and filename
 
@@ -48,7 +52,7 @@ class UbiOpsFile:
         self._file = file
 
     @staticmethod
-    def remove_file_prefix(file_uri):
+    def remove_file_prefix(file_uri: str) -> str:
         """
         Remove 'ubiops-file://'-prefix from file uri
 
@@ -60,22 +64,21 @@ class UbiOpsFile:
         return file_uri
 
     @classmethod
-    def from_uri(cls, file_uri):
+    def from_uri(cls, file_uri: str) -> Self:
         """
         Initialize UbiOps File from file uri
 
         :param str file_uri: the file uri to initialize from
+        :raises ValueError: if the file uri is invalid
         """
 
-        if cls.validate_uri(file_uri=file_uri):
-            without_prefix = cls.remove_file_prefix(file_uri=str(file_uri))
-            bucket_file_split = without_prefix.split("/", maxsplit=1)
-            return cls(*bucket_file_split)
-        else:
-            return None
+        cls.validate_uri(file_uri=file_uri)
+        without_prefix = cls.remove_file_prefix(file_uri=str(file_uri))
+        bucket, file = without_prefix.split("/", maxsplit=1)
+        return cls(bucket=bucket, file=file)
 
     @classmethod
-    def validate_uri(cls, file_uri):
+    def validate_uri(cls, file_uri: Any) -> bool:
         """
         Validate the format of a file uri
 
@@ -97,7 +100,7 @@ class UbiOpsFile:
         return True
 
     @property
-    def bucket(self):
+    def bucket(self) -> str:
         """
         The bucket where the file is located
         """
@@ -105,7 +108,7 @@ class UbiOpsFile:
         return self._bucket
 
     @property
-    def file(self):
+    def file(self) -> str:
         """
         The filename in the bucket
         """
@@ -113,7 +116,7 @@ class UbiOpsFile:
         return self._file
 
     @property
-    def file_uri(self):
+    def file_uri(self) -> str:
         """
         The bucket and filename in UbiOps file uri format
         """
@@ -122,13 +125,13 @@ class UbiOpsFile:
 
 
 def upload_file(
-    client,
-    project_name,
-    file_path,
-    bucket_name="default",
-    file_name=None,
-    _progress_bar=True,
-):
+    client: ApiClient,
+    project_name: str,
+    file_path: str,
+    bucket_name: str = "default",
+    file_name: str | None = None,
+    _progress_bar: bool = True,
+) -> str:
     """
     Upload a file to a bucket
 
@@ -171,7 +174,7 @@ def upload_file(
         "x-ms-blob-type": "BlockBlob",
     }
 
-    def _read_chunk(file_object, chunk_size=MULTIPART_CHUNK_SIZE):
+    def _read_chunk(file_object: BinaryIO, chunk_size: int = MULTIPART_CHUNK_SIZE) -> Iterator[bytes]:
         """
         Lazy function (generator) to read a file piece by piece
         """
@@ -182,7 +185,7 @@ def upload_file(
                 break
             yield data
 
-    def _upload_chunk(url, upload_headers, data):
+    def _upload_chunk(url: str, upload_headers: dict[str, str], data: Any) -> requests.Response:
         """
         Upload a chunk of data via a PUT request to a signed url
         """
@@ -215,7 +218,7 @@ def upload_file(
         return put_response
 
     # Initiate context manager without progress bar
-    cm = nullcontext()
+    cm: AbstractContextManager[tqdm.tqdm | None] = nullcontext()
 
     # Small file < 4 GB
     if file_size < MULTIPART_MIN_SIZE:
@@ -253,7 +256,7 @@ def upload_file(
         )
         is_azure = start_response.provider == "azure_blob_storage"
 
-        parts = []
+        parts: list[dict[str, Any]] = []
         with cm as bar:
             with open(file_path, "rb") as filestream:
                 part_number = 1
@@ -304,14 +307,14 @@ def upload_file(
 
 
 def upload_files(
-    client,
-    project_name,
-    file_paths,
-    bucket_name="default",
-    file_prefix=None,
-    parallel_uploads=5,
-    _progress_bar=True,
-):
+    client: ApiClient,
+    project_name: str,
+    file_paths: list[str],
+    bucket_name: str = "default",
+    file_prefix: str | None = None,
+    parallel_uploads: int = 5,
+    _progress_bar: bool = True,
+) -> list[str]:
     """
     Upload multiple files or directories to a bucket.
     If a directory path is provided, all files in the directory and its subdirectories will be uploaded preserving the
@@ -343,7 +346,7 @@ def upload_files(
         raise ApiValueError("parallel_uploads must be a positive integer")
 
     if len(file_paths) == 0:
-        return
+        return []
 
     # Validate all paths are files
     invalid_files = [f for f in file_paths if not path.isfile(f) and not path.isdir(f)]
@@ -351,7 +354,7 @@ def upload_files(
         raise ValueError(f"The following paths are not valid files or directories: {invalid_files}")
 
     # Prepare upload tasks
-    upload_tasks = []
+    upload_tasks: list[tuple[str, str]] = []
 
     for item_to_upload in file_paths:
         if path.isfile(item_to_upload):
@@ -376,7 +379,7 @@ def upload_files(
 
                     upload_tasks.append((file_path, bucket_file_name))
 
-    def upload_single_file(file_tuple):
+    def upload_single_file(file_tuple: tuple[str, str]) -> str:
         """
         Upload a single file to the bucket
         It's a separate function to be used in ThreadPool
@@ -401,16 +404,16 @@ def upload_files(
 
 
 def download_file(
-    client,
-    project_name,
-    bucket_name="default",
-    file_name=None,
-    file_uri=None,
-    output_path=".",
-    stream=True,
-    chunk_size=8192,
-    _progress_bar=True,
-):
+    client: ApiClient,
+    project_name: str,
+    bucket_name: str | None = "default",
+    file_name: str | None = None,
+    file_uri: str | None = None,
+    output_path: str = ".",
+    stream: bool = True,
+    chunk_size: int = 8192,
+    _progress_bar: bool = True,
+) -> None:
     """
     Download a file from a bucket by either providing a bucket_name and file_name, or
         a file_uri (e.g. 'ubiops-file://default/my-file.jpg')
@@ -445,13 +448,17 @@ def download_file(
 
     if file_uri:
         ubiops_file = UbiOpsFile.from_uri(file_uri=file_uri)
-    else:
+    elif bucket_name and file_name:
         ubiops_file = UbiOpsFile(bucket=bucket_name, file=file_name)
+    else:
+        raise ApiValueError("Please, use either bucket_name and file_name or file_uri")
 
-    response = core_api.files_download(project_name=project_name, bucket_name=ubiops_file.bucket, file=ubiops_file.file)
+    download_details = core_api.files_download(
+        project_name=project_name, bucket_name=ubiops_file.bucket, file=ubiops_file.file
+    )
     try:
         response = requests.get(
-            url=response.url,
+            url=download_details.url,
             stream=stream,
             verify=client.rest_client.verify,
             cert=client.rest_client.cert,
@@ -499,16 +506,16 @@ def download_file(
 
 
 def download_files(
-    client,
-    project_name,
-    bucket_name="default",
-    prefix=None,
-    output_path=".",
-    stream=True,
-    chunk_size=8192,
-    parallel_downloads=5,
-    _progress_bar=True,
-):
+    client: ApiClient,
+    project_name: str,
+    bucket_name: str = "default",
+    prefix: str | None = None,
+    output_path: str = ".",
+    stream: bool = True,
+    chunk_size: int = 8192,
+    parallel_downloads: int = 5,
+    _progress_bar: bool = True,
+) -> None:
     """
     Download all files from a bucket or files with a given prefix into given directory.
 
@@ -543,8 +550,8 @@ def download_files(
 
     core_api = CoreApi(client)
 
-    continuation_token = None
-    files = []
+    continuation_token: str | None = None
+    files: list[FileItem] = []
 
     while True:
         file_list = core_api.files_list(
@@ -559,7 +566,7 @@ def download_files(
         if not continuation_token:
             break
 
-    def download_file_wrapper(file_item):
+    def download_file_wrapper(file_item: FileItem) -> None:
         """
         Download a single file
         It's a separate function to be used in ThreadPool
@@ -587,14 +594,14 @@ def download_files(
 
 
 def handle_file_input(
-    client,
-    project_name,
-    file,
-    bucket_name="default",
-    file_prefix=None,
-    file_name=None,
-    _progress_bar=True,
-):
+    client: ApiClient,
+    project_name: str,
+    file: str,
+    bucket_name: str = "default",
+    file_prefix: str | None = None,
+    file_name: str | None = None,
+    _progress_bar: bool = True,
+) -> str:
     """
     Handle file input:
     - `file` can be an UbiOps file uri; validate the file exists
@@ -653,7 +660,7 @@ def handle_file_input(
 
         return file
 
-    def _format_file_name(file_path):
+    def _format_file_name(file_path: str) -> str:
         name = path.basename(file_path) if file_name is None else file_name
         if file_prefix:
             name = f"{file_prefix}{name}"

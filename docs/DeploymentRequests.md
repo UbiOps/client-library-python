@@ -678,6 +678,7 @@ A dictionary containing the details of the deployment request with the following
 - `error_message`: An error message explaining why the request has failed. It is set to null if the request was successful.
 - `origin`: A dictionary containing the information on where the request originated from. It contains:
     - `user_name`, `user_surname` and `user_email` fields with the details of the user that created the request. All fields are optional. In case the request is created by a service, only the `user_name` field is present with a "UbiOps" value.
+    - `request_schedule`: the name of the request schedule that created the request. If the request schedule has been deleted since, it contains the ID of the request schedule followed by "(deleted)". This field is only present for requests created by a request schedule.
 - `input_size`: Size of the request data
 - `output_size`: Size of the result
 - `additional_data`: A dictionary containing the additional data about the request
@@ -1450,6 +1451,7 @@ A dictionary containing the details of the deployment request with the following
 - `error_message`: An error message explaining why the request has failed. It is set to null if the request was successful.
 - `origin`: A dictionary containing the information on where the request originated from. It contains:
     - `user_name`, `user_surname` and `user_email` fields with the details of the user that created the request. All fields are optional. In case the request is created by a service, only the `user_name` field is present with a "UbiOps" value.
+    - `request_schedule`: the name of the request schedule that created the request. If the request schedule has been deleted since, it contains the ID of the request schedule followed by "(deleted)". This field is only present for requests created by a request schedule.
 - `input_size`: Size of the request data
 - `output_size`: Size of the result
 - `additional_data`: A dictionary containing the additional data about the request

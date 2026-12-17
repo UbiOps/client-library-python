@@ -1,12 +1,19 @@
+from __future__ import annotations
+
 import logging
 import re
 
 import requests
 
+from typing import TYPE_CHECKING, Any
+
 from ..exceptions import ValidateError, ValidateSkip, ValidateWarning
 
+if TYPE_CHECKING:
+    from ubiops.api_client import ApiClient
 
-def validate_requirement_line(index, line, client=None):
+
+def validate_requirement_line(index: int, line: str, client: ApiClient | None = None) -> None:
     """
     Validates a single line of the requirements.txt file with data from PyPi.
     Raises exceptions to be handled by the caller if the line isn't perfectly valid.
@@ -22,6 +29,9 @@ def validate_requirement_line(index, line, client=None):
 
     # Find name and dependencies
     search_name = re.compile(r"(([a-zA-Z0-9_.\-]+)(\[([a-zA-Z,]+)])?)").search(line)
+    if not search_name:
+        raise ValidateError("No package name specified")
+
     package_name = search_name.group(2)
     # dependencies = search_name.group(4)
 
@@ -60,7 +70,7 @@ def validate_requirement_line(index, line, client=None):
         raise ValidateError(f"Invalid line '{line}'. Expected: '[Package name] [[specifiers] [version], ...]'")
 
 
-def get_formatted_line(line, index):
+def get_formatted_line(line: str, index: int) -> str:
     """
     Returns formatted line without comments and conditional statements or raises exception
 
@@ -87,7 +97,7 @@ def get_formatted_line(line, index):
     return line
 
 
-def get_package_json_from_pypi(package_name, client=None):
+def get_package_json_from_pypi(package_name: str, client: ApiClient | None = None) -> dict[str, Any]:
     """
     Returns the json of the package from pypi or raises exception
 
@@ -98,7 +108,7 @@ def get_package_json_from_pypi(package_name, client=None):
 
     url = f"https://pypi.org/pypi/{package_name}/json"
 
-    request_kwargs = {}
+    request_kwargs: dict[str, Any] = {}
     if client is not None:
         request_kwargs["verify"] = client.rest_client.verify
         request_kwargs["cert"] = client.rest_client.cert
@@ -111,7 +121,7 @@ def get_package_json_from_pypi(package_name, client=None):
         raise ValidateError(f"Package {package_name} not found on pypi.org")
 
 
-def validate_version_details(version_details, line_index):
+def validate_version_details(version_details: list[tuple[str, str]], line_index: int) -> None:
     """
     Checks if version details are valid and logs warnings/errors - raises exception if invalid
 
@@ -138,7 +148,9 @@ def validate_version_details(version_details, line_index):
         raise ValidateError("Found invalid version details")
 
 
-def get_possible_versions_from_pypi(version_details, package_json, line_index):
+def get_possible_versions_from_pypi(
+    version_details: list[tuple[str, str]], package_json: dict[str, Any], line_index: int
+) -> list[str]:
     """
     Returns a list of possible versions for the requirements package specifications and the versions available
         on pypi
@@ -179,9 +191,9 @@ def get_possible_versions_from_pypi(version_details, package_json, line_index):
                 version = version[:-2]
 
             if specifier == ">=":
-                for version_check in package_versions:
+                for version_check in list(package_versions):
                     # Split version at first occurrence of a letter keeping the letter
-                    version_check_split = re.split(r"([^\d.])", version_check, 1)
+                    version_check_split = re.split(r"([^\d.])", version_check, maxsplit=1)
 
                     # Remove trailing . if present
                     if version_check_split[0][-1] == ".":
@@ -191,27 +203,27 @@ def get_possible_versions_from_pypi(version_details, package_json, line_index):
                         package_versions.remove(version_check)
 
             elif specifier == "<=":
-                for version_check in package_versions:
+                for version_check in list(package_versions):
                     # Split version at first occurrence of a letter keeping the letter
-                    version_check_split = re.split(r"([^\d.])", version_check, 1)
+                    version_check_split = re.split(r"([^\d.])", version_check, maxsplit=1)
                     if version_tuple(version_check_split[0]) > version_tuple(version):
                         package_versions.remove(version_check)
             elif specifier == ">":
-                for version_check in package_versions:
+                for version_check in list(package_versions):
                     # Split version at first occurrence of a letter keeping the letter
-                    version_check_split = re.split(r"([^\d.])", version_check, 1)
+                    version_check_split = re.split(r"([^\d.])", version_check, maxsplit=1)
                     if version_tuple(version_check_split[0]) <= version_tuple(version):
                         package_versions.remove(version_check)
 
             elif specifier == "<":
-                for version_check in package_versions:
+                for version_check in list(package_versions):
                     # Split version at first occurrence of a letter keeping the letter
-                    version_check_split = re.split(r"([^\d.])", version_check, 1)
+                    version_check_split = re.split(r"([^\d.])", version_check, maxsplit=1)
                     if version_tuple(version_check_split[0]) >= version_tuple(version):
                         package_versions.remove(version_check)
 
     return package_versions
 
 
-def version_tuple(v):
+def version_tuple(v: str) -> tuple[int, ...]:
     return tuple(map(int, (v.split("."))))

@@ -6,7 +6,7 @@ For more information, please visit [https://ubiops.com/docs/](https://ubiops.com
 
 ## Requirements
 
-Python 3.7+. Python 3.13+ is recommended.
+Python 3.11+. Python 3.13+ is recommended.
 
 
 ## Installation
@@ -18,7 +18,7 @@ pip install ubiops
 
 ## Troubleshooting
 
-Python 3.10/11/12 raise a `SSLError (EOF occurred in violation of protocol)` instead of
+Python 3.11/12 raise a `SSLError (EOF occurred in violation of protocol)` instead of
 `Request Entity Too Large (413)` for too large file uploads, see https://github.com/urllib3/urllib3/issues/2733.
 
 

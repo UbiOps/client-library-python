@@ -6,12 +6,19 @@ UbiOps
 Client Library to interact with the UbiOps API.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
 from ubiops.training.constants import DEFAULT_TRAINING_DEPLOYMENT_NAME
 from ubiops.models.deployment_request_detail import DeploymentRequestDetail
 
+if TYPE_CHECKING:
+    import datetime
+
 
 class ExperimentRunDetail(DeploymentRequestDetail):
-    openapi_types = {
+    openapi_types: dict[str, str] = {
         "id": "str",
         "experiment": "str",
         "status": "str",
@@ -26,7 +33,7 @@ class ExperimentRunDetail(DeploymentRequestDetail):
         "result": "object",
     }
 
-    attribute_map = {
+    attribute_map: dict[str, str] = {
         "id": "id",
         "experiment": "experiment",
         "status": "status",
@@ -43,20 +50,20 @@ class ExperimentRunDetail(DeploymentRequestDetail):
 
     def __init__(
         self,
-        id=None,
-        experiment=None,
-        status=None,
-        time_created=None,
-        time_started=None,
-        time_completed=None,
-        error_message=None,
-        timeout=None,
-        input_size=None,
-        output_size=None,
-        request_data=None,
-        result=None,
-        **kwargs,
-    ):
+        id: str | None = None,
+        experiment: str | None = None,
+        status: str | None = None,
+        time_created: datetime.datetime | str | None = None,
+        time_started: datetime.datetime | str | None = None,
+        time_completed: datetime.datetime | str | None = None,
+        error_message: str | None = None,
+        timeout: int | None = None,
+        input_size: int | None = None,
+        output_size: int | None = None,
+        request_data: Any = None,
+        result: Any = None,
+        **kwargs: Any,
+    ) -> None:
         """
         ExperimentRunDetail
         """
@@ -80,12 +87,12 @@ class ExperimentRunDetail(DeploymentRequestDetail):
             **kwargs,
         )
 
-        self._experiment = None
+        self._experiment: Any = None
 
         self.experiment = experiment
 
     @property
-    def experiment(self):
+    def experiment(self) -> str | None:
         """
         Gets the experiment of this ExperimentRunDetail
 
@@ -95,7 +102,7 @@ class ExperimentRunDetail(DeploymentRequestDetail):
         return self._experiment
 
     @experiment.setter
-    def experiment(self, experiment):
+    def experiment(self, experiment: str | None) -> None:
         """
         Sets the experiment of this ExperimentRunDetail
 

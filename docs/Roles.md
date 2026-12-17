@@ -65,10 +65,10 @@ Assign a role to a user or an object in the scope of a project. This role can be
 ### Required Parameters
 
 - `role`: Name of the role to be assigned to the user
-- `assignee`: UUID of the user or the name of the object for which the role will be assigned
-- `assignee_type`: Type of the assignee. It can be user or deployment.
+- `assignee`: UUID of the user, or the name of the deployment or user group for which the role will be assigned
+- `assignee_type`: Type of the assignee. It can be user, deployment or user_group.
 - `resource`: Name of the object for which the role will be assigned
-- `resource_type`: Type of the object for which the role will be assigned. It can be project, deployment, pipeline, bucket or environment.
+- `resource_type`: Type of the object for which the role will be assigned. It can be project, deployment, pipeline, bucket, environment or service.
 
 **resource and resource_type must be provided together. If neither of them is provided, the role is set on project level.**
 

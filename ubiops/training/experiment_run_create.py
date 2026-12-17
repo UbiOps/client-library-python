@@ -6,11 +6,14 @@ UbiOps
 Client Library to interact with the UbiOps API.
 """
 
+from __future__ import annotations
+
 import pprint
+from typing import Any
 
 
 class ExperimentRunCreate(object):
-    openapi_types = {
+    openapi_types: dict[str, str] = {
         "name": "str",
         "description": "str",
         "training_code": "str",
@@ -18,7 +21,7 @@ class ExperimentRunCreate(object):
         "parameters": "dict(str, json)",
     }
 
-    attribute_map = {
+    attribute_map: dict[str, str] = {
         "name": "name",
         "description": "description",
         "training_code": "training_code",
@@ -28,13 +31,13 @@ class ExperimentRunCreate(object):
 
     def __init__(
         self,
-        name=None,
-        description=None,
-        training_code=None,
-        training_data=None,
-        parameters=None,
-        **kwargs,
-    ):
+        name: str | None = None,
+        description: str | None = None,
+        training_code: str | None = None,
+        training_data: str | None = None,
+        parameters: dict[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> None:
         """
         ExperimentRunCreate
         """
@@ -43,11 +46,11 @@ class ExperimentRunCreate(object):
         if "local_vars_configuration" in kwargs and kwargs["local_vars_configuration"] is not None:
             self.client_side_validation = kwargs["local_vars_configuration"].client_side_validation
 
-        self._name = None
-        self._description = None
-        self._training_code = None
-        self._training_data = None
-        self._parameters = None
+        self._name: Any = None
+        self._description: Any = None
+        self._training_code: Any = None
+        self._training_data: Any = None
+        self._parameters: Any = None
         self.discriminator = None
 
         self.name = name
@@ -60,7 +63,7 @@ class ExperimentRunCreate(object):
             self.parameters = parameters
 
     @property
-    def name(self):
+    def name(self) -> str:
         """
         Gets the name of this ExperimentRunCreate
 
@@ -71,7 +74,7 @@ class ExperimentRunCreate(object):
         return self._name
 
     @name.setter
-    def name(self, name):
+    def name(self, name: str | None) -> None:
         """
         Sets the name of this ExperimentRunCreate
 
@@ -90,7 +93,7 @@ class ExperimentRunCreate(object):
         self._name = name
 
     @property
-    def description(self):
+    def description(self) -> str | None:
         """
         Gets the description of this ExperimentRunCreate
 
@@ -101,7 +104,7 @@ class ExperimentRunCreate(object):
         return self._description
 
     @description.setter
-    def description(self, description):
+    def description(self, description: str | None) -> None:
         """
         Sets the description of this ExperimentRunCreate
 
@@ -115,7 +118,7 @@ class ExperimentRunCreate(object):
         self._description = description
 
     @property
-    def training_code(self):
+    def training_code(self) -> str:
         """
         Gets the training_code of this ExperimentRunCreate
 
@@ -126,7 +129,7 @@ class ExperimentRunCreate(object):
         return self._training_code
 
     @training_code.setter
-    def training_code(self, training_code):
+    def training_code(self, training_code: str | None) -> None:
         """
         Sets the training_code of this ExperimentRunCreate
 
@@ -145,7 +148,7 @@ class ExperimentRunCreate(object):
         self._training_code = training_code
 
     @property
-    def training_data(self):
+    def training_data(self) -> str | None:
         """
         Gets the training_data of this ExperimentRunCreate
 
@@ -156,7 +159,7 @@ class ExperimentRunCreate(object):
         return self._training_data
 
     @training_data.setter
-    def training_data(self, training_data):
+    def training_data(self, training_data: str | None) -> None:
         """
         Sets the training_data of this ExperimentRunCreate
 
@@ -173,7 +176,7 @@ class ExperimentRunCreate(object):
         self._training_data = training_data
 
     @property
-    def parameters(self):
+    def parameters(self) -> dict[str, Any] | None:
         """
         Gets the parameters of this ExperimentRunCreate
 
@@ -184,7 +187,7 @@ class ExperimentRunCreate(object):
         return self._parameters
 
     @parameters.setter
-    def parameters(self, parameters):
+    def parameters(self, parameters: dict[str, Any] | None) -> None:
         """
         Sets the parameters of this ExperimentRunCreate
 
@@ -197,12 +200,12 @@ class ExperimentRunCreate(object):
 
         self._parameters = parameters
 
-    def to_dict(self):
+    def to_dict(self) -> dict[str, Any]:
         """
         Returns the model properties as a dict
         """
 
-        result = {}
+        result: dict[str, Any] = {}
 
         for attr, _ in self.openapi_types.items():
             value = getattr(self, attr)
@@ -222,21 +225,21 @@ class ExperimentRunCreate(object):
 
         return result
 
-    def to_str(self):
+    def to_str(self) -> str:
         """
         Returns the string representation of the model
         """
 
         return pprint.pformat(self.to_dict())
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         """
         For `print` and `pprint`
         """
 
         return self.to_str()
 
-    def __eq__(self, other):
+    def __eq__(self, other: object) -> bool:
         """
         Returns true if both objects are equal
         """
@@ -246,7 +249,7 @@ class ExperimentRunCreate(object):
 
         return self.to_dict() == other.to_dict()
 
-    def __ne__(self, other):
+    def __ne__(self, other: object) -> bool:
         """
         Returns true if both objects are not equal
         """

@@ -1,10 +1,15 @@
+from __future__ import annotations
+
 import importlib.util
 import inspect
 import os
 import sys
 import traceback
 
-dummy_init_context = {
+from types import ModuleType
+from typing import Any
+
+dummy_init_context: dict[str, Any] = {
     "project": "run-local",
     "project_id": "123",
     "deployment_id": "456",
@@ -19,14 +24,14 @@ dummy_init_context = {
     "environment_variables": {"ENV_VAR": "abc123"},
 }
 
-dummy_request_context = {
+dummy_request_context: dict[str, Any] = {
     "id": "a64c1dfb-d9bb-4e23-b66f-3795e67bb6cf",
     "request_mode": "express",
     "user_id": "d9e30331-3edc-4a88-b8c3-027412e8baeb",
 }
 
 
-def _append_libraries_to_sys_path(deployment_directory):
+def _append_libraries_to_sys_path(deployment_directory: str) -> None:
     """
     Appends the libraries directory to the system path
 
@@ -36,13 +41,16 @@ def _append_libraries_to_sys_path(deployment_directory):
     sys.path.append(os.path.join(deployment_directory, "libraries"))
 
 
-def _create_module_from_spec(deployment_directory):
+def _create_module_from_spec(deployment_directory: str) -> ModuleType:
     """
     Creates a module with spec from the deployment package
 
     :param str deployment_directory: absolute path to deployment_directory
     """
     spec = importlib.util.spec_from_file_location("Deployment", os.path.join(deployment_directory, "deployment.py"))
+    if spec is None or spec.loader is None:
+        raise ImportError("Failed to load deployment package: 'deployment.py' cannot be imported as Python module")
+
     module_from_spec = importlib.util.module_from_spec(spec)
     sys.modules["module.name"] = module_from_spec
 
@@ -57,7 +65,9 @@ def _create_module_from_spec(deployment_directory):
     return module_from_spec
 
 
-def _create_deployment_instance(module_from_spec, deployment_directory, context):
+def _create_deployment_instance(
+    module_from_spec: ModuleType, deployment_directory: str, context: dict[str, Any]
+) -> Any:
     """
     Creates an instance of the deployment class
 
@@ -92,7 +102,7 @@ def _create_deployment_instance(module_from_spec, deployment_directory, context)
     return deployment_instance
 
 
-def _create_request(deployment_instance, request_function, data, context):
+def _create_request(deployment_instance: Any, request_function: str, data: Any, context: dict[str, Any]) -> Any:
     """
     Calls the request(s) function of the deployment
 
@@ -105,15 +115,15 @@ def _create_request(deployment_instance, request_function, data, context):
     if not callable(getattr(deployment_instance, request_function, None)):
         raise Exception(f"Function '{request_function}' is not callable")
 
-    request_function = getattr(deployment_instance, request_function)
+    function = getattr(deployment_instance, request_function)
 
     try:
         # Inspect params of the request function
-        request_params = inspect.signature(request_function).parameters
+        request_params = inspect.signature(function).parameters
 
         if "context" in request_params and len(request_params) == 2:
-            return request_function(data, context)
-        return request_function(data)
+            return function(data, context)
+        return function(data)
 
     except Exception as e:
         # Print the exception stacktrace for debugging
@@ -126,7 +136,12 @@ def _create_request(deployment_instance, request_function, data, context):
         raise Exception("An exception occurred in the request. See the logs for details.")
 
 
-def run_local(deployment_directory, data, init_context=None, request_context=None):
+def run_local(
+    deployment_directory: str,
+    data: Any,
+    init_context: dict[str, Any] | None = None,
+    request_context: dict[str, Any] | None = None,
+) -> Any:
     """
     Run a deployment locally and call its request(s) function
 

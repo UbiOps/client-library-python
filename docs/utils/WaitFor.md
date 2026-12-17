@@ -35,7 +35,7 @@ completed to make sure all logs are retrieved. Logs will be shown from environme
 
 ### Example
 
-Initialize [**core_api**](./CoreApi.md#example) using your credentials.
+Initialize [**core_api**](../CoreApi.md#example) using your credentials.
 
 ```python
 project_name = "project"
@@ -92,7 +92,7 @@ completed to make sure all logs are retrieved. Logs will be shown from environme
 
 ### Example
 
-Initialize [**core_api**](./CoreApi.md#example) using your credentials.
+Initialize [**core_api**](../CoreApi.md#example) using your credentials.
 
 ```python
 project_name = "project"
@@ -143,7 +143,7 @@ make sure all logs are retrieved. Logs will be shown from tag creation time onwa
 
 ### Example
 
-Initialize [**core_api**](./CoreApi.md#example) using your credentials.
+Initialize [**core_api**](../CoreApi.md#example) using your credentials.
 
 ```python
 project_name = "project"
@@ -194,7 +194,7 @@ sure all logs are retrieved. Logs will be shown from revision creation time onwa
 
 ### Example
 
-Initialize [**core_api**](./CoreApi.md#example) using your credentials.
+Initialize [**core_api**](../CoreApi.md#example) using your credentials.
 
 ```python
 project_name = "project"
@@ -249,7 +249,7 @@ sure all logs are retrieved. Logs will be shown from request creation time onwar
 
 ### Example
 
-Initialize [**core_api**](./CoreApi.md#example) using your credentials.
+Initialize [**core_api**](../CoreApi.md#example) using your credentials.
 
 ```python
 project_name = "project"
@@ -302,7 +302,7 @@ sure all logs are retrieved. Logs will be shown from request creation time onwar
 
 ### Example
 
-Initialize [**core_api**](./CoreApi.md#example) using your credentials.
+Initialize [**core_api**](../CoreApi.md#example) using your credentials.
 
 ```python
 project_name = "project"
@@ -357,7 +357,7 @@ sure all logs are retrieved. Logs will be shown from run creation time onwards.
 
 ### Example
 
-Initialize [**core_api**](./CoreApi.md#example) using your credentials.
+Initialize [**core_api**](../CoreApi.md#example) using your credentials.
 
 ```python
 project_name = "project"
@@ -410,7 +410,7 @@ sure all logs are retrieved. Logs will be shown from request creation time onwar
 
 ### Example
 
-Initialize [**core_api**](./CoreApi.md#example) using your credentials.
+Initialize [**core_api**](../CoreApi.md#example) using your credentials.
 
 ```python
 project_name = "project"
@@ -463,7 +463,7 @@ sure all logs are retrieved. Logs will be shown from request creation time onwar
 
 ### Example
 
-Initialize [**core_api**](./CoreApi.md#example) using your credentials.
+Initialize [**core_api**](../CoreApi.md#example) using your credentials.
 
 ```python
 project_name = "project"
@@ -515,7 +515,7 @@ timeout, an exception will be raised.
 
 ### Example
 
-Initialize [**core_api**](./CoreApi.md#example) using your credentials.
+Initialize [**core_api**](../CoreApi.md#example) using your credentials.
 
 ```python
 project_name = "project"
@@ -561,7 +561,7 @@ not complete in the given timeout, an exception will be raised.
 
 ### Example
 
-Initialize [**core_api**](./CoreApi.md#example) using your credentials.
+Initialize [**core_api**](../CoreApi.md#example) using your credentials.
 
 ```python
 project_name = "project"

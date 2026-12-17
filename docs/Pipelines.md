@@ -276,6 +276,7 @@ Create a version for a pipeline. The first version of a pipeline is set as defau
     - *none* - the requests will not be stored
     - *metadata* - only the metadata of the requests will be stored
     - *full* - both the metadata and input/output of the requests will be stored
+- `maximum_concurrent_requests`: Maximum number of requests processed concurrently by the pipeline version. It defaults to 100000.
 - `objects`: List of pipeline version objects
     - `name`: The name of the object in the pipeline. It must be unique within the pipeline.
     - `reference_type`: The type of object it references. It can be 'deployment', 'pipeline' or 'operator'. It defaults to 'deployment'.
@@ -301,7 +302,8 @@ Create a version for a pipeline. The first version of a pipeline is set as defau
     "type": "production"
   },
   "request_retention_time": 604800,
-  "request_retention_mode": "full"
+  "request_retention_mode": "full",
+  "maximum_concurrent_requests": 100000
 }
 ```
 
@@ -614,6 +616,7 @@ Details of the created pipeline version
 - `last_updated`: The date when the pipeline version was last updated
 - `request_retention_time`: Number of seconds to store requests to the pipeline version
 - `request_retention_mode`: Mode of request retention for requests to the pipeline version. It can be one of the following: *none*, *metadata* or *full*.
+- `maximum_concurrent_requests`: Maximum number of requests processed concurrently by the pipeline version
 - `objects`: List of pipeline version objects
 - `attachments`: List of pipeline version object attachments
 
@@ -633,6 +636,7 @@ Details of the created pipeline version
   "last_updated": "2020-06-22T18:04:76.123754Z",
   "request_retention_time": 604800,
   "request_retention_mode": "full",
+  "maximum_concurrent_requests": 100000,
   "objects": [],
   "attachments": []
 }
@@ -653,6 +657,7 @@ Details of the created pipeline version
   "last_updated": "2020-06-22T18:04:76.123754Z",
   "request_retention_time": 604800,
   "request_retention_mode": "full",
+  "maximum_concurrent_requests": 100000,
   "objects": [
     {
       "id": "38549ff5-5bf0-4803-8571-236077c77e62",
@@ -794,6 +799,7 @@ Details of the pipeline version
     - *none* - the requests will not be stored
     - *metadata* - only the metadata of the requests will be stored
     - *full* - both the metadata and input/output of the requests will be stored
+- `maximum_concurrent_requests`: Maximum number of requests processed concurrently by the pipeline version
 - `objects`: List of pipeline version objects
 - `attachments`: List of pipeline version object attachments
 
@@ -813,6 +819,7 @@ Details of the pipeline version
   "last_updated": "2020-06-22T18:04:76.123754Z",
   "request_retention_time": 604800,
   "request_retention_mode": "full",
+  "maximum_concurrent_requests": 100000,
   "objects": [],
   "attachments": []
 }
@@ -833,6 +840,7 @@ Details of the pipeline version
   "last_updated": "2020-06-22T18:04:76.123754Z",
   "request_retention_time": 604800,
   "request_retention_mode": "full",
+  "maximum_concurrent_requests": 100000,
   "objects": [
     {
       "id": "38549ff5-5bf0-4803-8571-236077c77e62",
@@ -938,6 +946,7 @@ A list of details of the versions of the pipeline
     - *none* - the requests will not be stored
     - *metadata* - only the metadata of the requests will be stored
     - *full* - both the metadata and input/output of the requests will be stored
+- `maximum_concurrent_requests`: Maximum number of requests processed concurrently by the pipeline version
 
 ## Response Examples
 
@@ -955,7 +964,8 @@ A list of details of the versions of the pipeline
     "creation_date": "2020-05-12T16:23:15.456812Z",
     "last_updated": "2020-06-22T18:04:76.123754Z",
     "request_retention_time": 604800,
-    "request_retention_mode": "full"
+    "request_retention_mode": "full",
+    "maximum_concurrent_requests": 100000
   },
   {
     "id": "6b0cea21-2657-4fa3-a331-de646e3cfdc4",
@@ -969,7 +979,8 @@ A list of details of the versions of the pipeline
     "creation_date": "2020-05-12T16:23:15.456812Z",
     "last_updated": "2020-06-22T18:04:76.123754Z",
     "request_retention_time": 86400,
-    "request_retention_mode": "metadata"
+    "request_retention_mode": "metadata",
+    "maximum_concurrent_requests": 100000
   }
 ]
 ```
@@ -1027,6 +1038,7 @@ Update a pipeline version. When updating labels, the labels will replace the exi
     - *none* - the requests will not be stored
     - *metadata* - only the metadata of the requests will be stored
     - *full* - both the metadata and input/output of the requests will be stored
+- `maximum_concurrent_requests`: Maximum number of requests processed concurrently by the pipeline version
 - `objects`: List of pipeline version objects
     - `name`: The name of the object in the pipeline. It must be unique within the pipeline.
     - `reference_type`: The type of object it references. It can be 'deployment', 'pipeline' or 'operator'. It defaults to 'deployment'.
@@ -1058,6 +1070,7 @@ Updating a pipeline version with new objects and attachments
   },
   "request_retention_time": 604800,
   "request_retention_mode": "full",
+  "maximum_concurrent_requests": 100000,
   "objects": [
     {
       "name": "object-1",
@@ -1373,6 +1386,7 @@ Details of the created pipeline
 - `last_updated`: The date when the pipeline version was last updated
 - `request_retention_time`: Number of seconds to store requests to the pipeline version
 - `request_retention_mode`: Mode of request retention for requests to the pipeline version. It can be one of the following: *none*, *metadata* or *full*.
+- `maximum_concurrent_requests`: Maximum number of requests processed concurrently by the pipeline version
 - `objects`: List of pipeline version objects
 - `attachments`: List of pipeline version object attachments
 
@@ -1392,6 +1406,7 @@ Details of the created pipeline
   "last_updated": "2020-06-22T18:04:76.123754Z",
   "request_retention_time": 604800,
   "request_retention_mode": "full",
+  "maximum_concurrent_requests": 100000,
   "objects": [],
   "attachments": []
 }
@@ -1412,6 +1427,7 @@ Details of the created pipeline
   "last_updated": "2020-06-22T18:04:76.123754Z",
   "request_retention_time": 604800,
   "request_retention_mode": "full",
+  "maximum_concurrent_requests": 100000,
   "objects": [
     {
       "id": "38549ff5-5bf0-4803-8571-236077c77e62",
